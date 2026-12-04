@@ -1,4 +1,4 @@
-package runee.fun.keyboard.ime
+package runee.`fun`.keyboard.ime
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -26,14 +26,14 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import runee.fun.keyboard.KeyboardApp
-import runee.fun.keyboard.MainActivity
-import runee.fun.keyboard.R
-import runee.fun.keyboard.data.SettingsRepository
-import runee.fun.keyboard.data.TextChunker
-import runee.fun.keyboard.model.ClipboardItem
-import runee.fun.keyboard.model.KeyboardSettings
-import runee.fun.keyboard.model.PersonalDictionaryEntry
+import runee.`fun`.keyboard.KeyboardApp
+import runee.`fun`.keyboard.MainActivity
+import runee.`fun`.keyboard.R
+import runee.`fun`.keyboard.data.SettingsRepository
+import runee.`fun`.keyboard.data.TextChunker
+import runee.`fun`.keyboard.model.ClipboardItem
+import runee.`fun`.keyboard.model.KeyboardSettings
+import runee.`fun`.keyboard.model.PersonalDictionaryEntry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -109,8 +109,8 @@ class KeyboardImeService : InputMethodService() {
         clipboardManager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboardManager?.addPrimaryClipChangedListener(clipListener)
 
-        val typedWords = runee.fun.keyboard.data.TypedWordStore.get(applicationContext)
-        val entryUsage = runee.fun.keyboard.data.EntryUsageStore.get(applicationContext)
+        val typedWords = runee.`fun`.keyboard.data.TypedWordStore.get(applicationContext)
+        val entryUsage = runee.`fun`.keyboard.data.EntryUsageStore.get(applicationContext)
         controller = KeyboardController(target = target).apply {
             typedWordSuggester = { prefix -> typedWords.suggestPrefix(prefix) }
             onTypedWordCompleted = { word -> typedWords.recordAsync(word) }
@@ -133,7 +133,7 @@ class KeyboardImeService : InputMethodService() {
         serviceScope.launch {
             settingsRepository.dictionaryFlow.collectLatest { entries ->
                 withContext(Dispatchers.Default) {
-                    runee.fun.keyboard.data.DictionaryEngine.prewarmIndex(entries)
+                    runee.`fun`.keyboard.data.DictionaryEngine.prewarmIndex(entries)
                 }
                 latestDictionary = entries
                 controller.refreshState(latestSettings, latestDictionary)

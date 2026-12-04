@@ -1,4 +1,4 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
 import androidx.compose.ui.res.stringResource
 import android.content.Intent
@@ -49,15 +49,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import runee.fun.keyboard.data.AndroidDeviceBackupStorage
-import runee.fun.keyboard.data.DeviceDictionaryBackupManager
-import runee.fun.keyboard.data.SettingsRepository
-import runee.fun.keyboard.ui.ImeActivationStatus
-import runee.fun.keyboard.ui.MainViewModel
-import runee.fun.keyboard.ui.screens.DeviceBackupSheetContent
-import runee.fun.keyboard.ui.screens.DictionaryScreen
-import runee.fun.keyboard.ui.screens.SettingsScreen
-import runee.fun.keyboard.ui.theme.KeyboardTheme
+import runee.`fun`.keyboard.data.AndroidDeviceBackupStorage
+import runee.`fun`.keyboard.data.DeviceDictionaryBackupManager
+import runee.`fun`.keyboard.data.SettingsRepository
+import runee.`fun`.keyboard.ui.ImeActivationStatus
+import runee.`fun`.keyboard.ui.MainViewModel
+import runee.`fun`.keyboard.ui.screens.DeviceBackupSheetContent
+import runee.`fun`.keyboard.ui.screens.DictionaryScreen
+import runee.`fun`.keyboard.ui.screens.SettingsScreen
+import runee.`fun`.keyboard.ui.theme.KeyboardTheme
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.runBlocking
 
@@ -274,8 +274,8 @@ private fun KeyboardNavHost(
     navController: NavHostController,
     mainViewModel: MainViewModel,
     onOpenDeviceBackupSheet: () -> Unit,
-    settings: runee.fun.keyboard.model.KeyboardSettings,
-    dictionary: List<runee.fun.keyboard.model.PersonalDictionaryEntry>,
+    settings: runee.`fun`.keyboard.model.KeyboardSettings,
+    dictionary: List<runee.`fun`.keyboard.model.PersonalDictionaryEntry>,
     folders: List<String>,
     imeStatus: ImeActivationStatus
 ) {

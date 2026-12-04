@@ -1,10 +1,10 @@
-package runee.fun.keyboard.data
+package runee.`fun`.keyboard.data
 
 import android.util.Base64
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import runee.fun.keyboard.KeyboardApp
-import runee.fun.keyboard.R
+import runee.`fun`.keyboard.KeyboardApp
+import runee.`fun`.keyboard.R
 import java.security.KeyStore
 import java.security.MessageDigest
 import javax.crypto.Cipher

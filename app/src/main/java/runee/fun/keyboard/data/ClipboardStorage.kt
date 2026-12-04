@@ -1,6 +1,6 @@
-package runee.fun.keyboard.data
+package runee.`fun`.keyboard.data
 
-import runee.fun.keyboard.model.ClipboardItem
+import runee.`fun`.keyboard.model.ClipboardItem
 import java.security.MessageDigest
 import java.util.UUID
 

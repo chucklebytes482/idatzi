@@ -1,6 +1,6 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
-import runee.fun.keyboard.data.SettingsRepository
+import runee.`fun`.keyboard.data.SettingsRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -30,7 +30,7 @@ class SiteFolderTest {
 
     @Test
     fun normalizeOrderedFolders_siteFromEntryNotDuplicated() {
-        val entry = runee.fun.keyboard.model.PersonalDictionaryEntry(
+        val entry = runee.`fun`.keyboard.model.PersonalDictionaryEntry(
             id = "s1", word = "github.com", shortcut = "", folder = "site", deleted = false, updatedAtMillis = 1L
         )
         val ordered = SettingsRepository.normalizeOrderedFolders(listOf("site"), listOf(entry))

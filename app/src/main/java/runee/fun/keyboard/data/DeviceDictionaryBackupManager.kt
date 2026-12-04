@@ -1,11 +1,11 @@
-package runee.fun.keyboard.data
+package runee.`fun`.keyboard.data
 
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
-import runee.fun.keyboard.KeyboardApp
-import runee.fun.keyboard.R
-import runee.fun.keyboard.model.PersonalDictionaryEntry
+import runee.`fun`.keyboard.KeyboardApp
+import runee.`fun`.keyboard.R
+import runee.`fun`.keyboard.model.PersonalDictionaryEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -77,20 +77,43 @@ class AndroidDeviceBackupStorage(context: Context) : DeviceBackupStorage {
     private fun rename(uri: Uri, name: String): Uri = DocumentsContract.renameDocument(resolver, uri, name)
         ?: error(KeyboardApp.getString(R.string.err_replace_unsafe))
 
-    private fun lookup(tree: Uri, parent: Uri): Map<String, Uri> {
+    private fun lookup(tree: Uri, parent: Uri): Map<String, Uri> = buildMap<String, Uri> {
+        for ((name, id) in listChildren(tree, parent)) {
+            if (name == DeviceDictionaryBackupManager.FILE_NAME || name == STAGED || name == PREVIOUS) {
+                put(name, DocumentsContract.buildDocumentUriUsingTree(tree, id))
+            }
+        }
+    }
+
+    // Daftar (nama, id) anak folder. Query yang melempar error atau mengembalikan null diulang
+    // beberapa kali sebelum dianggap tidak bisa dibaca.
+    private fun listChildren(tree: Uri, parent: Uri): List<Pair<String, String>> {
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getDocumentId(parent))
         val columns = arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_DOCUMENT_ID)
-        return resolver.query(children, columns, null, null, null)?.use { rows ->
-            buildMap {
-                while (rows.moveToNext()) {
-                    val name = rows.getString(0)
-                    if (name == DeviceDictionaryBackupManager.FILE_NAME || name == STAGED || name == PREVIOUS) {
-                        put(name, DocumentsContract.buildDocumentUriUsingTree(tree, rows.getString(1)))
+        repeat(LIST_ATTEMPTS) { attempt ->
+            val rows = try {
+                resolver.query(children, columns, null, null, null)
+            } catch (e: SecurityException) {
+                throw e
+            } catch (e: RuntimeException) {
+                android.util.Log.w(TAG, "query isi folder gagal, percobaan ${attempt + 1}: ${e.javaClass.simpleName}", e)
+                null
+            }
+            if (rows != null) {
+                return rows.use { cursor ->
+                    buildList {
+                        while (cursor.moveToNext()) add(cursor.getString(0) to cursor.getString(1))
                     }
                 }
             }
-        } ?: throw BackupFolderException(KeyboardApp.getString(R.string.err_folder_unreadable))
+            android.util.Log.w(TAG, "query isi folder null, percobaan ${attempt + 1}")
+            if (attempt + 1 < LIST_ATTEMPTS) Thread.sleep(LIST_RETRY_MS)
+        }
+        throw BackupFolderException(KeyboardApp.getString(R.string.err_folder_unreadable))
     }
+
+    private fun findChildId(tree: Uri, parent: Uri, name: String): String? =
+        listChildren(tree, parent).firstOrNull { it.first == name }?.second
 
     private inline fun <T> inFolder(folderUri: String, action: (Uri, Uri) -> T): T {
         if (!DeviceDictionaryBackupManager.isValidFolderTreeUri(folderUri)) {
@@ -108,22 +131,19 @@ class AndroidDeviceBackupStorage(context: Context) : DeviceBackupStorage {
         }
     }
 
-    // Folder cadangan otomatis: <folder pilihan>/keyboard_backup_vxenc. Dibuat jika belum ada.
+    // Folder cadangan otomatis: <folder pilihan>/keyboard_backup_vxenc. Dibuat jika belum ada, tanpa penomoran.
     private fun backupFolder(tree: Uri, root: Uri): Uri {
-        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getDocumentId(root))
-        val columns = arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_DOCUMENT_ID)
-        val existing = resolver.query(children, columns, null, null, null)?.use { rows ->
-            var found: Uri? = null
-            while (rows.moveToNext() && found == null) {
-                if (rows.getString(0) == DeviceDictionaryBackupManager.BACKUP_FOLDER_NAME) {
-                    found = DocumentsContract.buildDocumentUriUsingTree(tree, rows.getString(1))
-                }
-            }
-            found
-        } ?: throw BackupFolderException(KeyboardApp.getString(R.string.err_folder_unreadable))
-        return existing ?: DocumentsContract.createDocument(
+        findChildId(tree, root, DeviceDictionaryBackupManager.BACKUP_FOLDER_NAME)?.let {
+            return DocumentsContract.buildDocumentUriUsingTree(tree, it)
+        }
+        DocumentsContract.createDocument(
             resolver, root, DocumentsContract.Document.MIME_TYPE_DIR, DeviceDictionaryBackupManager.BACKUP_FOLDER_NAME
-        ) ?: throw BackupFolderException(KeyboardApp.getString(R.string.err_folder_create))
+        )?.let { return it }
+        // Pembuatan gagal: cek lagi, mungkin folder sudah ada sehingga tidak perlu dibuat ulang.
+        findChildId(tree, root, DeviceDictionaryBackupManager.BACKUP_FOLDER_NAME)?.let {
+            return DocumentsContract.buildDocumentUriUsingTree(tree, it)
+        }
+        throw BackupFolderException(KeyboardApp.getString(R.string.err_folder_create))
     }
 
     private fun InputStream.readBounded(): ByteArray {
@@ -142,6 +162,9 @@ class AndroidDeviceBackupStorage(context: Context) : DeviceBackupStorage {
     private companion object {
         const val PREVIOUS = ".keyboard-prev.vxenc"
         const val STAGED = ".keyboard-stage.vxenc"
+        const val TAG = "DeviceBackup"
+        const val LIST_ATTEMPTS = 3
+        const val LIST_RETRY_MS = 300L
     }
 }
 

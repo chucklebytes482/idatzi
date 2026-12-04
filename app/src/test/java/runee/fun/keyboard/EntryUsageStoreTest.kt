@@ -1,7 +1,7 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
 import androidx.test.core.app.ApplicationProvider
-import runee.fun.keyboard.data.EntryUsageStore
+import runee.`fun`.keyboard.data.EntryUsageStore
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test

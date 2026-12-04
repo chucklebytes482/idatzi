@@ -1,7 +1,7 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
-import runee.fun.keyboard.data.ClipboardMemory
-import runee.fun.keyboard.data.InMemoryClipboardBackingStore
+import runee.`fun`.keyboard.data.ClipboardMemory
+import runee.`fun`.keyboard.data.InMemoryClipboardBackingStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

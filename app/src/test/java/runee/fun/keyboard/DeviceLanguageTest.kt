@@ -1,4 +1,4 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
 import android.content.Context
 import android.content.res.Configuration

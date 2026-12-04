@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  APP_PACKAGE: "com.lotura.idatzi"
+  APP_PACKAGE: "runee.fun.keyboard"
   GRADLE_VERSION: "9.3.1"
 
 jobs:
@@ -51,7 +51,7 @@ jobs:
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
 
-      - name: Kebijakan jaringan (idatzi)
+      - name: Kebijakan jaringan (keyboard)
         run: python3 scripts/check_network_policy.py
 
       - name: Konfigurasi release (R8, shrink, arm64-v8a saja)

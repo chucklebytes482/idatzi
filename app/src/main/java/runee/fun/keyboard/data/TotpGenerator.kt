@@ -1,4 +1,4 @@
-package runee.fun.keyboard.data
+package runee.`fun`.keyboard.data
 
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer

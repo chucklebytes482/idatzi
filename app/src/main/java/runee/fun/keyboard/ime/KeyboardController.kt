@@ -1,4 +1,4 @@
-package runee.fun.keyboard.ime
+package runee.`fun`.keyboard.ime
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Stable
@@ -8,17 +8,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import runee.fun.keyboard.KeyboardApp
-import runee.fun.keyboard.R
-import runee.fun.keyboard.data.DictionaryEngine
-import runee.fun.keyboard.data.SettingsRepository
-import runee.fun.keyboard.data.SecretVault
-import runee.fun.keyboard.data.TotpGenerator
-import runee.fun.keyboard.data.FontStyleConverter
-import runee.fun.keyboard.data.TextChunker
-import runee.fun.keyboard.model.ClipboardItem
-import runee.fun.keyboard.model.KeyboardSettings
-import runee.fun.keyboard.model.PersonalDictionaryEntry
+import runee.`fun`.keyboard.KeyboardApp
+import runee.`fun`.keyboard.R
+import runee.`fun`.keyboard.data.DictionaryEngine
+import runee.`fun`.keyboard.data.SettingsRepository
+import runee.`fun`.keyboard.data.SecretVault
+import runee.`fun`.keyboard.data.TotpGenerator
+import runee.`fun`.keyboard.data.FontStyleConverter
+import runee.`fun`.keyboard.data.TextChunker
+import runee.`fun`.keyboard.model.ClipboardItem
+import runee.`fun`.keyboard.model.KeyboardSettings
+import runee.`fun`.keyboard.model.PersonalDictionaryEntry
 import kotlinx.coroutines.delay
 import java.util.Locale
 

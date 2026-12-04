@@ -1,6 +1,6 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
-import runee.fun.keyboard.data.BackupCodec
+import runee.`fun`.keyboard.data.BackupCodec
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith

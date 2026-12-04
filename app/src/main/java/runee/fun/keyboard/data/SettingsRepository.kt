@@ -1,4 +1,4 @@
-package runee.fun.keyboard.data
+package runee.`fun`.keyboard.data
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -9,14 +9,14 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import runee.fun.keyboard.KeyboardApp
-import runee.fun.keyboard.R
-import runee.fun.keyboard.model.ClipboardItem
-import runee.fun.keyboard.model.KeyboardHeightPreset
-import runee.fun.keyboard.model.KeyboardLanguage
-import runee.fun.keyboard.model.KeyboardSettings
-import runee.fun.keyboard.model.PersonalDictionaryEntry
-import runee.fun.keyboard.model.SyncLocalState
+import runee.`fun`.keyboard.KeyboardApp
+import runee.`fun`.keyboard.R
+import runee.`fun`.keyboard.model.ClipboardItem
+import runee.`fun`.keyboard.model.KeyboardHeightPreset
+import runee.`fun`.keyboard.model.KeyboardLanguage
+import runee.`fun`.keyboard.model.KeyboardSettings
+import runee.`fun`.keyboard.model.PersonalDictionaryEntry
+import runee.`fun`.keyboard.model.SyncLocalState
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
 import kotlinx.coroutines.Dispatchers

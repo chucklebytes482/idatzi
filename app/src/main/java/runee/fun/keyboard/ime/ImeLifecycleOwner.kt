@@ -1,4 +1,4 @@
-package runee.fun.keyboard.ime
+package runee.`fun`.keyboard.ime
 
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner

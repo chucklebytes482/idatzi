@@ -1,6 +1,6 @@
-package runee.fun.keyboard.data
+package runee.`fun`.keyboard.data
 
-import runee.fun.keyboard.model.PersonalDictionaryEntry
+import runee.`fun`.keyboard.model.PersonalDictionaryEntry
 
 /**
  * Gabungan per id: entri yang hanya ada di salah satu sisi selalu dipertahankan.

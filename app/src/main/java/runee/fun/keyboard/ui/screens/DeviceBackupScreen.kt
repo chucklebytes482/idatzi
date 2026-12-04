@@ -1,4 +1,4 @@
-package runee.fun.keyboard.ui.screens
+package runee.`fun`.keyboard.ui.screens
 
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -44,10 +44,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import runee.fun.keyboard.R
-import runee.fun.keyboard.data.BackupCodec
-import runee.fun.keyboard.data.DeviceDictionaryBackupManager
-import runee.fun.keyboard.ui.DeviceSyncUiState
+import runee.`fun`.keyboard.R
+import runee.`fun`.keyboard.data.BackupCodec
+import runee.`fun`.keyboard.data.DeviceDictionaryBackupManager
+import runee.`fun`.keyboard.ui.DeviceSyncUiState
 
 @Composable
 fun DeviceBackupSheetContent(

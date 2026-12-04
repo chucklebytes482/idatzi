@@ -1,6 +1,6 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
-import runee.fun.keyboard.data.TotpGenerator
+import runee.`fun`.keyboard.data.TotpGenerator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

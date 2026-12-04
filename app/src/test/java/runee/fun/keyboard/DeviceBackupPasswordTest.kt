@@ -1,14 +1,14 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import runee.fun.keyboard.data.BackupCodec
-import runee.fun.keyboard.data.BackupFolderException
-import runee.fun.keyboard.data.BackupPasswordCipher
-import runee.fun.keyboard.data.DeviceBackupStorage
-import runee.fun.keyboard.data.DeviceDictionaryBackupManager
-import runee.fun.keyboard.data.DeviceSyncResult
-import runee.fun.keyboard.data.SettingsRepository
-import runee.fun.keyboard.data.VxencBackupPayload
+import runee.`fun`.keyboard.data.BackupCodec
+import runee.`fun`.keyboard.data.BackupFolderException
+import runee.`fun`.keyboard.data.BackupPasswordCipher
+import runee.`fun`.keyboard.data.DeviceBackupStorage
+import runee.`fun`.keyboard.data.DeviceDictionaryBackupManager
+import runee.`fun`.keyboard.data.DeviceSyncResult
+import runee.`fun`.keyboard.data.SettingsRepository
+import runee.`fun`.keyboard.data.VxencBackupPayload
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals

@@ -1,7 +1,7 @@
-package runee.fun.keyboard.data
+package runee.`fun`.keyboard.data
 
-import runee.fun.keyboard.KeyboardApp
-import runee.fun.keyboard.R
+import runee.`fun`.keyboard.KeyboardApp
+import runee.`fun`.keyboard.R
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 import java.security.SecureRandom

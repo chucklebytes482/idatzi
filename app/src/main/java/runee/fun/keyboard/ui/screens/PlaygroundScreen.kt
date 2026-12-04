@@ -1,4 +1,4 @@
-package runee.fun.keyboard.ui.screens
+package runee.`fun`.keyboard.ui.screens
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -61,17 +61,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import runee.fun.keyboard.KeyboardApp
-import runee.fun.keyboard.R
-import runee.fun.keyboard.ime.KeyboardView
-import runee.fun.keyboard.model.ClipboardItem
-import runee.fun.keyboard.model.KeyboardSettings
-import runee.fun.keyboard.model.PersonalDictionaryEntry
-import runee.fun.keyboard.ui.ImeActivationStatus
-import runee.fun.keyboard.ui.MainViewModel
-import runee.fun.keyboard.ui.theme.GoogleYellow700
-import runee.fun.keyboard.ui.theme.InterFamily
-import runee.fun.keyboard.ui.theme.GoogleGreen700
+import runee.`fun`.keyboard.KeyboardApp
+import runee.`fun`.keyboard.R
+import runee.`fun`.keyboard.ime.KeyboardView
+import runee.`fun`.keyboard.model.ClipboardItem
+import runee.`fun`.keyboard.model.KeyboardSettings
+import runee.`fun`.keyboard.model.PersonalDictionaryEntry
+import runee.`fun`.keyboard.ui.ImeActivationStatus
+import runee.`fun`.keyboard.ui.MainViewModel
+import runee.`fun`.keyboard.ui.theme.GoogleYellow700
+import runee.`fun`.keyboard.ui.theme.InterFamily
+import runee.`fun`.keyboard.ui.theme.GoogleGreen700
 
 import kotlinx.coroutines.launch
 
@@ -439,8 +439,8 @@ private fun PlaygroundEditorCard(
     }
 }
 
-private val ColorSelectionHandle = runee.fun.keyboard.ui.theme.GoogleBlue600
-private val ColorSelectionBg = runee.fun.keyboard.ui.theme.GoogleBlue200.copy(alpha = 0.35f)
+private val ColorSelectionHandle = runee.`fun`.keyboard.ui.theme.GoogleBlue600
+private val ColorSelectionBg = runee.`fun`.keyboard.ui.theme.GoogleBlue200.copy(alpha = 0.35f)
 
 @Composable
 private fun ImeStatusCard(

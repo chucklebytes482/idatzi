@@ -1,4 +1,4 @@
-package runee.fun.keyboard.data
+package runee.`fun`.keyboard.data
 
 object FontStyleConverter {
 

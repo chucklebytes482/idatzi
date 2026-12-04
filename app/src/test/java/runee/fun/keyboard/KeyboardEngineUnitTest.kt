@@ -1,16 +1,16 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import runee.fun.keyboard.data.DictionaryEngine
-import runee.fun.keyboard.data.FontStyleConverter
-import runee.fun.keyboard.data.SettingsRepository
-import runee.fun.keyboard.ime.KeyboardController
-import runee.fun.keyboard.ime.ShiftState
-import runee.fun.keyboard.ime.TextFieldImeTarget
-import runee.fun.keyboard.model.KeyboardSettings
-import runee.fun.keyboard.model.PersonalDictionaryEntry
-import runee.fun.keyboard.model.WordPersonalityStat
+import runee.`fun`.keyboard.data.DictionaryEngine
+import runee.`fun`.keyboard.data.FontStyleConverter
+import runee.`fun`.keyboard.data.SettingsRepository
+import runee.`fun`.keyboard.ime.KeyboardController
+import runee.`fun`.keyboard.ime.ShiftState
+import runee.`fun`.keyboard.ime.TextFieldImeTarget
+import runee.`fun`.keyboard.model.KeyboardSettings
+import runee.`fun`.keyboard.model.PersonalDictionaryEntry
+import runee.`fun`.keyboard.model.WordPersonalityStat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -222,7 +222,7 @@ class KeyboardEngineUnitTest {
             getValue = { delegateTf.value },
             setValue = { delegateTf.value = it }
         )
-        val countingTarget = object : runee.fun.keyboard.ime.ImeTarget by delegate {
+        val countingTarget = object : runee.`fun`.keyboard.ime.ImeTarget by delegate {
             override fun getTextBeforeCursor(n: Int): String {
                 getTextBeforeCursorCalls++
                 return delegate.getTextBeforeCursor(n)
@@ -241,7 +241,7 @@ class KeyboardEngineUnitTest {
         val controller = KeyboardController(countingTarget)
         controller.configureForEditor(
             isPassword = false,
-            actionType = runee.fun.keyboard.ime.EnterActionType.ENTER,
+            actionType = runee.`fun`.keyboard.ime.EnterActionType.ENTER,
             settings = settings,
             personalEntries = entries
         )
@@ -331,28 +331,28 @@ class KeyboardEngineUnitTest {
         val controller = KeyboardController(targetRef)
         val settings = KeyboardSettings()
 
-        assertEquals(runee.fun.keyboard.ime.CtrlState.OFF, controller.ctrlState)
+        assertEquals(runee.`fun`.keyboard.ime.CtrlState.OFF, controller.ctrlState)
         assertEquals(0, controller.ctrlActionsRemaining)
 
         // Single tap arms Ctrl for exactly 1 letter combo (e.g. Ctrl+A)
         controller.onCtrlTap()
-        assertEquals(runee.fun.keyboard.ime.CtrlState.ARMED, controller.ctrlState)
+        assertEquals(runee.`fun`.keyboard.ime.CtrlState.ARMED, controller.ctrlState)
         assertEquals(1, controller.ctrlActionsRemaining)
 
         // 1st letter: Ctrl+A selects all and automatically turns Ctrl OFF
         controller.onCharacterTap("a", settings, emptyList())
-        assertEquals(runee.fun.keyboard.ime.CtrlState.OFF, controller.ctrlState)
+        assertEquals(runee.`fun`.keyboard.ime.CtrlState.OFF, controller.ctrlState)
         assertEquals(0, controller.ctrlActionsRemaining)
         assertEquals(TextRange(0, 3), tf.selection)
 
         // Tapping Ctrl again arms for 1 more combo: Ctrl+C copies and turns OFF immediately
         var copied = ""
         controller.onCtrlTap()
-        assertEquals(runee.fun.keyboard.ime.CtrlState.ARMED, controller.ctrlState)
+        assertEquals(runee.`fun`.keyboard.ime.CtrlState.ARMED, controller.ctrlState)
         assertEquals(1, controller.ctrlActionsRemaining)
         controller.onCharacterTap("c", settings, emptyList(), onCopyResult = { copied = it })
         assertEquals("abc", copied)
-        assertEquals(runee.fun.keyboard.ime.CtrlState.OFF, controller.ctrlState)
+        assertEquals(runee.`fun`.keyboard.ime.CtrlState.OFF, controller.ctrlState)
         assertEquals(0, controller.ctrlActionsRemaining)
 
         // Next letter after Ctrl turns OFF types normally instead of triggering another shortcut
@@ -361,48 +361,48 @@ class KeyboardEngineUnitTest {
 
         // Tapping Ctrl a second time toggles it OFF immediately (no lock mode)
         controller.onCtrlTap()
-        assertEquals(runee.fun.keyboard.ime.CtrlState.ARMED, controller.ctrlState)
+        assertEquals(runee.`fun`.keyboard.ime.CtrlState.ARMED, controller.ctrlState)
         controller.onCtrlTap()
-        assertEquals(runee.fun.keyboard.ime.CtrlState.OFF, controller.ctrlState)
+        assertEquals(runee.`fun`.keyboard.ime.CtrlState.OFF, controller.ctrlState)
 
         // While armed, tapping Backspace / Space / Enter immediately resets Ctrl to OFF
         controller.onCtrlTap()
-        assertEquals(runee.fun.keyboard.ime.CtrlState.ARMED, controller.ctrlState)
+        assertEquals(runee.`fun`.keyboard.ime.CtrlState.ARMED, controller.ctrlState)
         controller.onBackspaceTap(settings, emptyList())
-        assertEquals(runee.fun.keyboard.ime.CtrlState.OFF, controller.ctrlState)
+        assertEquals(runee.`fun`.keyboard.ime.CtrlState.OFF, controller.ctrlState)
         assertEquals(0, controller.ctrlActionsRemaining)
 
         controller.onCtrlTap()
         controller.onSpaceTap(settings, emptyList())
-        assertEquals(runee.fun.keyboard.ime.CtrlState.OFF, controller.ctrlState)
+        assertEquals(runee.`fun`.keyboard.ime.CtrlState.OFF, controller.ctrlState)
 
         controller.onCtrlTap()
         controller.onEnterTap(settings, emptyList())
-        assertEquals(runee.fun.keyboard.ime.CtrlState.OFF, controller.ctrlState)
+        assertEquals(runee.`fun`.keyboard.ime.CtrlState.OFF, controller.ctrlState)
 
         // Ctrl+B tidak didukung: Ctrl mati dan huruf diketik biasa; switching editor resets armed Ctrl cleanly
         controller.onCtrlTap()
         controller.onCharacterTap("b", settings, emptyList())
         assertNull(targetRef.lastSentCtrlCombo)
-        assertEquals(runee.fun.keyboard.ime.CtrlState.OFF, controller.ctrlState)
+        assertEquals(runee.`fun`.keyboard.ime.CtrlState.OFF, controller.ctrlState)
         assertEquals(0, controller.ctrlActionsRemaining)
 
         controller.onCtrlTap()
-        assertEquals(runee.fun.keyboard.ime.CtrlState.ARMED, controller.ctrlState)
+        assertEquals(runee.`fun`.keyboard.ime.CtrlState.ARMED, controller.ctrlState)
         controller.configureForEditor(
             isPassword = false,
-            actionType = runee.fun.keyboard.ime.EnterActionType.ENTER,
+            actionType = runee.`fun`.keyboard.ime.EnterActionType.ENTER,
             settings = settings,
             personalEntries = emptyList()
         )
-        assertEquals(runee.fun.keyboard.ime.CtrlState.OFF, controller.ctrlState)
+        assertEquals(runee.`fun`.keyboard.ime.CtrlState.OFF, controller.ctrlState)
         assertEquals(0, controller.ctrlActionsRemaining)
     }
 
     @Test
     fun textChunker_chunksLargeTextSafelyWithoutBreakingSurrogatesOrCombiningMarks() {
         val shortText = "Teks biasa " + "a".repeat(9_900)
-        val shortChunks = runee.fun.keyboard.data.TextChunker.splitForChunkedPaste(shortText)
+        val shortChunks = runee.`fun`.keyboard.data.TextChunker.splitForChunkedPaste(shortText)
         assertEquals(1, shortChunks.size)
         assertEquals(shortText, shortChunks.first())
 
@@ -413,19 +413,19 @@ class KeyboardEngineUnitTest {
             sb.append(unit)
         }
         val longText = sb.toString()
-        val chunks = runee.fun.keyboard.data.TextChunker.splitForChunkedPaste(longText)
+        val chunks = runee.`fun`.keyboard.data.TextChunker.splitForChunkedPaste(longText)
         assertTrue("Expected multiple chunks for ${longText.length} chars", chunks.size >= 6)
         chunks.forEach { chunk ->
             assertTrue("Chunk must remain non-empty", chunk.isNotEmpty())
             assertFalse("Chunk must not start with trailing low surrogate", Character.isLowSurrogate(chunk.first()))
             assertFalse("Chunk must not end with dangling high surrogate", Character.isHighSurrogate(chunk.last()))
-            assertTrue("Chunk size reasonable", chunk.length <= runee.fun.keyboard.data.TextChunker.CHUNK_PASTE_SIZE + 32)
+            assertTrue("Chunk size reasonable", chunk.length <= runee.`fun`.keyboard.data.TextChunker.CHUNK_PASTE_SIZE + 32)
         }
         assertEquals(longText, chunks.joinToString(""))
 
-        val (preview, totalChars) = runee.fun.keyboard.data.TextChunker.buildPreview(longText)
+        val (preview, totalChars) = runee.`fun`.keyboard.data.TextChunker.buildPreview(longText)
         assertEquals(longText.length, totalChars)
-        assertTrue(preview.length <= runee.fun.keyboard.data.TextChunker.PREVIEW_MAX_CHARS)
+        assertTrue(preview.length <= runee.`fun`.keyboard.data.TextChunker.PREVIEW_MAX_CHARS)
         assertTrue(preview.endsWith("..."))
     }
 
@@ -458,7 +458,7 @@ class KeyboardEngineUnitTest {
 
     @Test
     fun pasteCrashProtection_handlesFailingTargetWithoutThrowing() {
-        val throwingTarget = object : runee.fun.keyboard.ime.ImeTarget {
+        val throwingTarget = object : runee.`fun`.keyboard.ime.ImeTarget {
             override fun getTextBeforeCursor(n: Int) = ""
             override fun getSelectedText() = ""
             override fun commitText(text: String) {
@@ -470,7 +470,7 @@ class KeyboardEngineUnitTest {
             override fun moveCursorVertical(deltaLines: Int) {}
             override fun moveCursorToEdge(toStart: Boolean) {}
             override fun selectAll() {}
-            override fun performEnterAction(actionType: runee.fun.keyboard.ime.EnterActionType) {}
+            override fun performEnterAction(actionType: runee.`fun`.keyboard.ime.EnterActionType) {}
         }
         val controller = KeyboardController(throwingTarget)
         controller.pasteText("x".repeat(25_000), KeyboardSettings(), emptyList())
@@ -898,7 +898,7 @@ class KeyboardEngineUnitTest {
         assertEquals("", controller.currentTypedText)
 
         // Works in password field too and clears after selecting shortcut suggestion
-        controller.configureForEditor(true, runee.fun.keyboard.ime.EnterActionType.DONE, settings, entries)
+        controller.configureForEditor(true, runee.`fun`.keyboard.ime.EnterActionType.DONE, settings, entries)
         controller.onCharacterTap("p", settings, entries)
         controller.onCharacterTap("w", settings, entries)
         assertEquals("pw", controller.currentTypedText)
@@ -909,7 +909,7 @@ class KeyboardEngineUnitTest {
     @Test
     fun keyboardController_personalShortcutsWorkInPasswordAndMaskedFieldsWithoutTrailingSpace() {
         var committedText = ""
-        val maskedTarget = object : runee.fun.keyboard.ime.ImeTarget {
+        val maskedTarget = object : runee.`fun`.keyboard.ime.ImeTarget {
             override fun getTextBeforeCursor(n: Int): String = ""
             override fun getSelectedText(): String = ""
             override fun commitText(text: String) {
@@ -925,7 +925,7 @@ class KeyboardEngineUnitTest {
             override fun moveCursorVertical(deltaLines: Int) {}
             override fun moveCursorToEdge(toStart: Boolean) {}
             override fun selectAll() {}
-            override fun performEnterAction(actionType: runee.fun.keyboard.ime.EnterActionType) {}
+            override fun performEnterAction(actionType: runee.`fun`.keyboard.ime.EnterActionType) {}
         }
         val entries = listOf(
             PersonalDictionaryEntry(id = "p1", word = "KunciRahasia#99", shortcut = "kr", updatedAtMillis = 1L),
@@ -937,7 +937,7 @@ class KeyboardEngineUnitTest {
         // 1. Password field with hidden getTextBeforeCursor()
         controller.configureForEditor(
             isPassword = true,
-            actionType = runee.fun.keyboard.ime.EnterActionType.DONE,
+            actionType = runee.`fun`.keyboard.ime.EnterActionType.DONE,
             settings = settings,
             personalEntries = entries
         )
@@ -952,7 +952,7 @@ class KeyboardEngineUnitTest {
         committedText = ""
         controller.configureForEditor(
             isPassword = false,
-            actionType = runee.fun.keyboard.ime.EnterActionType.SEARCH,
+            actionType = runee.`fun`.keyboard.ime.EnterActionType.SEARCH,
             settings = settings,
             personalEntries = entries
         )

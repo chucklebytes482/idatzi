@@ -1,4 +1,4 @@
-package runee.fun.keyboard.ui.theme
+package runee.`fun`.keyboard.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

@@ -1,4 +1,4 @@
-package runee.fun.keyboard.ui.theme
+package runee.`fun`.keyboard.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
@@ -6,7 +6,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import runee.fun.keyboard.R
+import runee.`fun`.keyboard.R
 
 // Roboto (Apache 2.0) untuk seluruh UI, Roboto Mono untuk kode & label teknis.
 val RobotoFamily = FontFamily(

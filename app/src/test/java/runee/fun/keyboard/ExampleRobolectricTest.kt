@@ -1,4 +1,4 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
 import android.content.Context
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,8 +9,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
-import runee.fun.keyboard.ime.ThreeColumnSuggestionPager
-import runee.fun.keyboard.ui.screens.DictionaryEntryDialog
+import runee.`fun`.keyboard.ime.ThreeColumnSuggestionPager
+import runee.`fun`.keyboard.ui.screens.DictionaryEntryDialog
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,28 +41,28 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import kotlin.math.abs
 import androidx.test.core.app.ApplicationProvider
-import runee.fun.keyboard.data.BackupCodec
-import runee.fun.keyboard.data.DeviceBackupStorage
-import runee.fun.keyboard.data.DeviceDictionaryBackupManager
-import runee.fun.keyboard.data.DeviceSyncResult
-import runee.fun.keyboard.data.PortableBackupEntry
-import runee.fun.keyboard.data.VxencBackupPayload
-import runee.fun.keyboard.data.FontStyleConverter
-import runee.fun.keyboard.data.SettingsRepository
-import runee.fun.keyboard.ime.KeyboardView
-import runee.fun.keyboard.ime.KeyboardController
-import runee.fun.keyboard.ime.TextFieldImeTarget
-import runee.fun.keyboard.model.ClipboardItem
-import runee.fun.keyboard.model.KeyboardHeightPreset
-import runee.fun.keyboard.model.KeyboardLanguage
-import runee.fun.keyboard.model.KeyboardSettings
-import runee.fun.keyboard.model.PersonalDictionaryEntry
-import runee.fun.keyboard.ui.DeviceSyncUiState
-import runee.fun.keyboard.ui.ImeActivationStatus
-import runee.fun.keyboard.ui.MainViewModel
-import runee.fun.keyboard.ui.screens.DictionaryScreen
-import runee.fun.keyboard.ui.screens.SettingsScreen
-import runee.fun.keyboard.ui.theme.KeyboardTheme
+import runee.`fun`.keyboard.data.BackupCodec
+import runee.`fun`.keyboard.data.DeviceBackupStorage
+import runee.`fun`.keyboard.data.DeviceDictionaryBackupManager
+import runee.`fun`.keyboard.data.DeviceSyncResult
+import runee.`fun`.keyboard.data.PortableBackupEntry
+import runee.`fun`.keyboard.data.VxencBackupPayload
+import runee.`fun`.keyboard.data.FontStyleConverter
+import runee.`fun`.keyboard.data.SettingsRepository
+import runee.`fun`.keyboard.ime.KeyboardView
+import runee.`fun`.keyboard.ime.KeyboardController
+import runee.`fun`.keyboard.ime.TextFieldImeTarget
+import runee.`fun`.keyboard.model.ClipboardItem
+import runee.`fun`.keyboard.model.KeyboardHeightPreset
+import runee.`fun`.keyboard.model.KeyboardLanguage
+import runee.`fun`.keyboard.model.KeyboardSettings
+import runee.`fun`.keyboard.model.PersonalDictionaryEntry
+import runee.`fun`.keyboard.ui.DeviceSyncUiState
+import runee.`fun`.keyboard.ui.ImeActivationStatus
+import runee.`fun`.keyboard.ui.MainViewModel
+import runee.`fun`.keyboard.ui.screens.DictionaryScreen
+import runee.`fun`.keyboard.ui.screens.SettingsScreen
+import runee.`fun`.keyboard.ui.theme.KeyboardTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -1068,7 +1068,7 @@ class ExampleRobolectricTest {
         // Hide suggestions (e.g. password field) and verify right toolbar stays at exact same coordinates
         controller.configureForEditor(
             isPassword = true,
-            actionType = runee.fun.keyboard.ime.EnterActionType.ENTER,
+            actionType = runee.`fun`.keyboard.ime.EnterActionType.ENTER,
             settings = KeyboardSettings(),
             personalEntries = emptyList()
         )
@@ -1266,7 +1266,7 @@ class ExampleRobolectricTest {
 
     @Test
     fun clipboardMemoryStore_storesAndLoadsMultiHundredThousandCharTextWithoutTruncation() {
-        val db = runee.fun.keyboard.data.InMemoryClipboardBackingStore()
+        val db = runee.`fun`.keyboard.data.InMemoryClipboardBackingStore()
         db.clearAll()
 
         val hugeText = "Awal teks super panjang 😀 " + "B".repeat(349_950) + " Akhir"
@@ -1277,7 +1277,7 @@ class ExampleRobolectricTest {
         val previews = db.getPreviews(limit = 15)
         assertEquals(1, previews.size)
         assertEquals(hugeText.length, previews.first().charCount)
-        assertTrue(previews.first().preview.length <= runee.fun.keyboard.data.TextChunker.PREVIEW_MAX_CHARS)
+        assertTrue(previews.first().preview.length <= runee.`fun`.keyboard.data.TextChunker.PREVIEW_MAX_CHARS)
         assertTrue(previews.first().preview.endsWith("..."))
 
         val loadedFull = db.getFullText(previews.first().id)
@@ -1347,7 +1347,7 @@ class ExampleRobolectricTest {
         val ic = object : android.view.inputmethod.BaseInputConnection(dummyView, true) {
             override fun getEditable(): android.text.Editable = editable
         }
-        val target = runee.fun.keyboard.ime.KeyboardImeService.InputConnectionImeTarget(
+        val target = runee.`fun`.keyboard.ime.KeyboardImeService.InputConnectionImeTarget(
             icProvider = { ic },
             onOpenSettings = {}
         )
@@ -1421,7 +1421,7 @@ class ExampleRobolectricTest {
         var submitted: String? = null
         composeRule.setContent {
             KeyboardTheme(darkTheme = false) {
-                runee.fun.keyboard.ui.screens.DeviceBackupSheetBody(
+                runee.`fun`.keyboard.ui.screens.DeviceBackupSheetBody(
                     folder = folder,
                     state = DeviceSyncUiState.Locked,
                     onRequestFolderAccess = { folder = "Documents/Catatan" },
@@ -1476,15 +1476,15 @@ class ExampleRobolectricTest {
     fun settingsScreen_showsCompactHeaderLinksWithoutAiPrompt() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val repo = SettingsRepository(context)
-        val mainViewModel = runee.fun.keyboard.ui.MainViewModel(repo)
+        val mainViewModel = runee.`fun`.keyboard.ui.MainViewModel(repo)
 
         composeRule.setContent {
             KeyboardTheme(darkTheme = false) {
-                runee.fun.keyboard.ui.screens.SettingsScreen(
+                runee.`fun`.keyboard.ui.screens.SettingsScreen(
                     viewModel = mainViewModel,
                     settings = KeyboardSettings(),
                     dictionary = emptyList(),
-                    imeStatus = runee.fun.keyboard.ui.ImeActivationStatus.ACTIVE_DEFAULT,
+                    imeStatus = runee.`fun`.keyboard.ui.ImeActivationStatus.ACTIVE_DEFAULT,
                     onOpenDictionary = {}
                 )
             }
@@ -1679,7 +1679,7 @@ class ExampleRobolectricTest {
     fun keyboardView_showsPersonalShortcutInPasswordFieldAndCommitsWithoutTrailingSpace() {
         var buffer = ""
         // Simulated password field: getTextBeforeCursor always returns empty string (masked/hidden)
-        val maskedPasswordTarget = object : runee.fun.keyboard.ime.ImeTarget {
+        val maskedPasswordTarget = object : runee.`fun`.keyboard.ime.ImeTarget {
             override fun getTextBeforeCursor(n: Int): String = ""
             override fun getSelectedText(): String = ""
             override fun commitText(text: String) {
@@ -1695,7 +1695,7 @@ class ExampleRobolectricTest {
             override fun moveCursorVertical(deltaLines: Int) {}
             override fun moveCursorToEdge(toStart: Boolean) {}
             override fun selectAll() {}
-            override fun performEnterAction(actionType: runee.fun.keyboard.ime.EnterActionType) {}
+            override fun performEnterAction(actionType: runee.`fun`.keyboard.ime.EnterActionType) {}
         }
         val personal = listOf(
             PersonalDictionaryEntry(id = "pw1", word = "Rahasia!2026", shortcut = "pw", updatedAtMillis = 10L)
@@ -1703,7 +1703,7 @@ class ExampleRobolectricTest {
         val controller = KeyboardController(maskedPasswordTarget)
         controller.configureForEditor(
             isPassword = true,
-            actionType = runee.fun.keyboard.ime.EnterActionType.DONE,
+            actionType = runee.`fun`.keyboard.ime.EnterActionType.DONE,
             settings = KeyboardSettings(),
             personalEntries = personal
         )
@@ -1820,7 +1820,7 @@ class ExampleRobolectricTest {
             }
         }
 
-        val target = runee.fun.keyboard.ime.KeyboardImeService.InputConnectionImeTarget(
+        val target = runee.`fun`.keyboard.ime.KeyboardImeService.InputConnectionImeTarget(
             icProvider = { webCodeEditorIc },
             onOpenSettings = {}
         )
@@ -1978,7 +1978,7 @@ class ExampleRobolectricTest {
             }
         }
 
-        val target = runee.fun.keyboard.ime.KeyboardImeService.InputConnectionImeTarget(
+        val target = runee.`fun`.keyboard.ime.KeyboardImeService.InputConnectionImeTarget(
             icProvider = { testIc },
             onOpenSettings = {}
         )
@@ -1991,7 +1991,7 @@ class ExampleRobolectricTest {
 
         // 2. performEnterAction(SEARCH) when performEditorAction returns false -> falls back to hardware ENTER with non-zero uptimeMillis
         committedTexts.clear()
-        target.performEnterAction(runee.fun.keyboard.ime.EnterActionType.SEARCH)
+        target.performEnterAction(runee.`fun`.keyboard.ime.EnterActionType.SEARCH)
         assertEquals(listOf(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH), editorActions)
         assertEquals(2, sentKeyEvents.size)
         assertEquals(android.view.KeyEvent.KEYCODE_ENTER, sentKeyEvents[0].keyCode)
@@ -2001,7 +2001,7 @@ class ExampleRobolectricTest {
         sentKeyEvents.clear()
         committedTexts.clear()
         sendKeyEventResult = false
-        target.performEnterAction(runee.fun.keyboard.ime.EnterActionType.SEND)
+        target.performEnterAction(runee.`fun`.keyboard.ime.EnterActionType.SEND)
         assertEquals(listOf("\n"), committedTexts)
 
         // 4. When performEditorAction succeeds -> does not send duplicate key events or "\n"
@@ -2009,7 +2009,7 @@ class ExampleRobolectricTest {
         committedTexts.clear()
         performEditorActionResult = true
         sendKeyEventResult = true
-        target.performEnterAction(runee.fun.keyboard.ime.EnterActionType.GO)
+        target.performEnterAction(runee.`fun`.keyboard.ime.EnterActionType.GO)
         assertTrue(sentKeyEvents.isEmpty())
         assertTrue(committedTexts.isEmpty())
     }
@@ -2041,7 +2041,7 @@ class ExampleRobolectricTest {
             }
         }
 
-        val target = runee.fun.keyboard.ime.KeyboardImeService.InputConnectionImeTarget(
+        val target = runee.`fun`.keyboard.ime.KeyboardImeService.InputConnectionImeTarget(
             icProvider = { lyingJsonEditorIc },
             onOpenSettings = {}
         )
@@ -2063,13 +2063,13 @@ class ExampleRobolectricTest {
         val traversalUri = "content://com.android.externalstorage.documents/tree/primary%3ADocuments%2F..%2FDownload"
         val wrongProviderUri = "content://com.other.provider/tree/primary%3ADocuments"
 
-        assertTrue(runee.fun.keyboard.data.DeviceDictionaryBackupManager.isValidFolderTreeUri(rootUri))
-        assertTrue(runee.fun.keyboard.data.DeviceDictionaryBackupManager.isValidFolderTreeUri(docsUri))
-        assertTrue(runee.fun.keyboard.data.DeviceDictionaryBackupManager.isValidFolderTreeUri(customSubUri))
-        assertTrue(runee.fun.keyboard.data.DeviceDictionaryBackupManager.isValidFolderTreeUri(downloadUri))
-        assertTrue(runee.fun.keyboard.data.DeviceDictionaryBackupManager.isValidFolderTreeUri(sdUri))
-        assertFalse(runee.fun.keyboard.data.DeviceDictionaryBackupManager.isValidFolderTreeUri(traversalUri))
-        assertFalse(runee.fun.keyboard.data.DeviceDictionaryBackupManager.isValidFolderTreeUri(wrongProviderUri))
+        assertTrue(runee.`fun`.keyboard.data.DeviceDictionaryBackupManager.isValidFolderTreeUri(rootUri))
+        assertTrue(runee.`fun`.keyboard.data.DeviceDictionaryBackupManager.isValidFolderTreeUri(docsUri))
+        assertTrue(runee.`fun`.keyboard.data.DeviceDictionaryBackupManager.isValidFolderTreeUri(customSubUri))
+        assertTrue(runee.`fun`.keyboard.data.DeviceDictionaryBackupManager.isValidFolderTreeUri(downloadUri))
+        assertTrue(runee.`fun`.keyboard.data.DeviceDictionaryBackupManager.isValidFolderTreeUri(sdUri))
+        assertFalse(runee.`fun`.keyboard.data.DeviceDictionaryBackupManager.isValidFolderTreeUri(traversalUri))
+        assertFalse(runee.`fun`.keyboard.data.DeviceDictionaryBackupManager.isValidFolderTreeUri(wrongProviderUri))
 
         assertEquals(resString(R.string.storage_internal), DeviceDictionaryBackupManager.folderPath(rootUri))
         assertEquals("Documents", DeviceDictionaryBackupManager.folderPath(docsUri))
@@ -2089,7 +2089,7 @@ class ExampleRobolectricTest {
         )
         controller.configureForEditor(
             isPassword = true,
-            actionType = runee.fun.keyboard.ime.EnterActionType.DONE,
+            actionType = runee.`fun`.keyboard.ime.EnterActionType.DONE,
             settings = settings,
             personalEntries = emptyList()
         )

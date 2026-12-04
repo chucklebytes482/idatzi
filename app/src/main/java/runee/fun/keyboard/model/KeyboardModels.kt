@@ -1,9 +1,9 @@
-package runee.fun.keyboard.model
+package runee.`fun`.keyboard.model
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
-import runee.fun.keyboard.KeyboardApp
-import runee.fun.keyboard.R
+import runee.`fun`.keyboard.KeyboardApp
+import runee.`fun`.keyboard.R
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 

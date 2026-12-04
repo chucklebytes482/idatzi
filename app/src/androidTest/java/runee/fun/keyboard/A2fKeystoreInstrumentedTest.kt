@@ -1,17 +1,17 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import runee.fun.keyboard.data.DictionaryEngine
+import runee.`fun`.keyboard.data.DictionaryEngine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import runee.fun.keyboard.data.BackupCodec
-import runee.fun.keyboard.data.PortableBackupEntry
-import runee.fun.keyboard.data.VxencBackupPayload
-import runee.fun.keyboard.data.SecretVault
-import runee.fun.keyboard.data.SettingsRepository
-import runee.fun.keyboard.model.PersonalDictionaryEntry
+import runee.`fun`.keyboard.data.BackupCodec
+import runee.`fun`.keyboard.data.PortableBackupEntry
+import runee.`fun`.keyboard.data.VxencBackupPayload
+import runee.`fun`.keyboard.data.SecretVault
+import runee.`fun`.keyboard.data.SettingsRepository
+import runee.`fun`.keyboard.model.PersonalDictionaryEntry
 import java.security.KeyStore
 import org.junit.Assert.*
 import org.junit.Test

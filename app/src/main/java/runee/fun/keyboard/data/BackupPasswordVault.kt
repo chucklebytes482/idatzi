@@ -1,4 +1,4 @@
-package runee.fun.keyboard.data
+package runee.`fun`.keyboard.data
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties

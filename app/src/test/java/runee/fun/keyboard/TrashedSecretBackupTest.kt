@@ -1,8 +1,8 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
-import runee.fun.keyboard.data.PortableBackupEntry
-import runee.fun.keyboard.data.SettingsRepository
-import runee.fun.keyboard.model.PersonalDictionaryEntry
+import runee.`fun`.keyboard.data.PortableBackupEntry
+import runee.`fun`.keyboard.data.SettingsRepository
+import runee.`fun`.keyboard.model.PersonalDictionaryEntry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

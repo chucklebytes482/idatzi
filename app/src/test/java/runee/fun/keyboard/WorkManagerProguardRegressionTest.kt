@@ -1,4 +1,4 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
 import java.io.File
 import org.junit.Assert.assertTrue

@@ -1,7 +1,7 @@
-package runee.fun.keyboard.ui.screens
+package runee.`fun`.keyboard.ui.screens
 
 import androidx.compose.ui.res.stringResource
-import runee.fun.keyboard.R
+import runee.`fun`.keyboard.R
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -80,15 +80,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import runee.fun.keyboard.data.SettingsRepository
-import runee.fun.keyboard.data.DictionaryEngine
-import runee.fun.keyboard.data.SecretVault
+import runee.`fun`.keyboard.data.SettingsRepository
+import runee.`fun`.keyboard.data.DictionaryEngine
+import runee.`fun`.keyboard.data.SecretVault
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
-import runee.fun.keyboard.data.TotpGenerator
+import runee.`fun`.keyboard.data.TotpGenerator
 import kotlinx.coroutines.delay
-import runee.fun.keyboard.model.KeyboardSettings
-import runee.fun.keyboard.model.PersonalDictionaryEntry
+import runee.`fun`.keyboard.model.KeyboardSettings
+import runee.`fun`.keyboard.model.PersonalDictionaryEntry
 
 @Composable
 fun DictionaryScreen(

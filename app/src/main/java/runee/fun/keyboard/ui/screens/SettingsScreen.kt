@@ -1,7 +1,7 @@
-package runee.fun.keyboard.ui.screens
+package runee.`fun`.keyboard.ui.screens
 
 import androidx.compose.ui.res.stringResource
-import runee.fun.keyboard.R
+import runee.`fun`.keyboard.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -62,12 +62,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import runee.fun.keyboard.model.KeyboardSettings
-import runee.fun.keyboard.model.PersonalDictionaryEntry
-import runee.fun.keyboard.ui.ImeActivationStatus
-import runee.fun.keyboard.ui.MainViewModel
-import runee.fun.keyboard.ui.theme.GoogleYellow700
-import runee.fun.keyboard.ui.theme.GoogleGreen700
+import runee.`fun`.keyboard.model.KeyboardSettings
+import runee.`fun`.keyboard.model.PersonalDictionaryEntry
+import runee.`fun`.keyboard.ui.ImeActivationStatus
+import runee.`fun`.keyboard.ui.MainViewModel
+import runee.`fun`.keyboard.ui.theme.GoogleYellow700
+import runee.`fun`.keyboard.ui.theme.GoogleGreen700
 
 internal const val KEYBOARD_WEBSITE_URL = "https://runee.fun/keyboard/"
 

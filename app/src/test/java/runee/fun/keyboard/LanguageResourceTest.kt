@@ -1,4 +1,4 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory

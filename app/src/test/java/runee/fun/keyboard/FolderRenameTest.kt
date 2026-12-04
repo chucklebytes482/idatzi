@@ -1,7 +1,7 @@
-package runee.fun.keyboard
+package runee.`fun`.keyboard
 
-import runee.fun.keyboard.data.DeviceDictionaryBackupManager
-import runee.fun.keyboard.data.SettingsRepository
+import runee.`fun`.keyboard.data.DeviceDictionaryBackupManager
+import runee.`fun`.keyboard.data.SettingsRepository
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

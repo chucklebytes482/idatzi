@@ -1,7 +1,7 @@
-package runee.fun.keyboard.ui.screens
+package runee.`fun`.keyboard.ui.screens
 
 import androidx.compose.ui.res.stringResource
-import runee.fun.keyboard.R
+import runee.`fun`.keyboard.R
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -47,16 +47,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import runee.fun.keyboard.data.Bip39
-import runee.fun.keyboard.data.SettingsRepository
-import runee.fun.keyboard.data.TotpGenerator
+import runee.`fun`.keyboard.data.Bip39
+import runee.`fun`.keyboard.data.SettingsRepository
+import runee.`fun`.keyboard.data.TotpGenerator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import android.widget.Toast
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import runee.fun.keyboard.model.PersonalDictionaryEntry
+import runee.`fun`.keyboard.model.PersonalDictionaryEntry
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalTextToolbar

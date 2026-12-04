@@ -1,7 +1,7 @@
-package runee.fun.keyboard.data
+package runee.`fun`.keyboard.data
 
-import runee.fun.keyboard.model.PersonalDictionaryEntry
-import runee.fun.keyboard.model.WordPersonalityStat
+import runee.`fun`.keyboard.model.PersonalDictionaryEntry
+import runee.`fun`.keyboard.model.WordPersonalityStat
 import java.util.Locale
 
 data class SuggestionResult(
