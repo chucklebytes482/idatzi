@@ -3,6 +3,10 @@ name: Quality Gate
 # Gerbang kualitas (AGENTS.md / plan stddev/06-otomatisasi.md). Dipanggil oleh release.yml sebelum build APK,
 # dan bisa dijalankan manual tanpa membuat rilis.
 on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
   workflow_call:
   workflow_dispatch:
 
