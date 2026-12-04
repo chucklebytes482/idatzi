@@ -1,0 +1,35 @@
+package runee.fun.idatzi
+
+import runee.fun.idatzi.data.SettingsRepository
+import runee.fun.idatzi.model.PersonalDictionaryEntry
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TombstoneCleanupTest {
+    private val day = 24L * 60 * 60 * 1000
+    private val now = 100L * day
+
+    private fun entry(deleted: Boolean, updatedAt: Long) = PersonalDictionaryEntry(
+        id = "e", word = "Github", shortcut = "", folder = SettingsRepository.FOLDER_PRIBADI,
+        updatedAtMillis = updatedAt, deleted = deleted
+    )
+
+    @Test
+    fun tombstoneIsExpiredOnlyAfterTenDays() {
+        assertTrue(SettingsRepository.isTombstoneExpired(entry(true, now - 10 * day), now))
+        assertFalse(SettingsRepository.isTombstoneExpired(entry(true, now - 10 * day + 1), now))
+    }
+
+    @Test
+    fun activeEntryIsNeverExpiredTombstone() {
+        assertFalse(SettingsRepository.isTombstoneExpired(entry(false, now - 365 * day), now))
+    }
+
+    @Test
+    fun cleanupIsDueEveryTenDaysOrNever() {
+        assertTrue(SettingsRepository.tombstoneCleanupDue(0L, now))
+        assertFalse(SettingsRepository.tombstoneCleanupDue(now - 10 * day + 1, now))
+        assertTrue(SettingsRepository.tombstoneCleanupDue(now - 10 * day, now))
+    }
+}
