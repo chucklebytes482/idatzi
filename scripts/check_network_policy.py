@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Verifikasi kebijakan jaringan Idatzi.
+"""Verifikasi kebijakan jaringan Keyboard.
 
 Aturan:
 - Izin manifest hanya boleh INTERNET, ACCESS_NETWORK_STATE, dan VIBRATE.
 - Dependensi Firebase, Auth, OkHttp, Retrofit, Ktor, dan Volley dilarang.
-  SDK jaringan yang diizinkan: play-services-ads (iklan banner) dan UMP (persetujuan iklan).
+  Keyboard tidak memakai SDK jaringan apa pun. Iklan dihapus sejak rilis pertama.
 - Kode iklan dan jaringan tidak boleh ada di paket ime/ (keyboard).
 
 Gagal (exit 1) bila salah satu aturan dilanggar.
@@ -16,7 +16,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "app" / "src" / "main" / "AndroidManifest.xml"
 GRADLE_FILES = [ROOT / "app" / "build.gradle.kts", ROOT / "gradle" / "libs.versions.toml"]
-IME_DIR = ROOT / "app" / "src" / "main" / "java" / "com" / "example" / "ime"
+IME_DIR = ROOT / "app" / "src" / "main" / "java" / "runee" / "fun" / "keyboard" / "ime"
 
 ALLOWED_PERMISSIONS = {
     "android.permission.INTERNET",
@@ -33,11 +33,6 @@ FORBIDDEN_DEPENDENCY_PATTERNS = [
     r"volley",
 ]
 IME_FORBIDDEN_PATTERNS = [
-    r"com\.google\.android\.gms\.ads",
-    r"com\.example\.ads",
-    r"\bMobileAds\b",
-    r"\bAdView\b",
-    r"\bAdBanner\b",
     r"java\.net\b",
     r"javax\.net\b",
     r"HttpURLConnection",
@@ -64,6 +59,9 @@ def check_gradle(errors: list[str]) -> None:
 
 
 def check_ime(errors: list[str]) -> None:
+    if not IME_DIR.is_dir():
+        errors.append(f"Folder ime tidak ditemukan: {IME_DIR.relative_to(ROOT)}")
+        return
     for source in sorted(IME_DIR.rglob("*.kt")):
         text = source.read_text(encoding="utf-8")
         for pattern in IME_FORBIDDEN_PATTERNS:
@@ -83,7 +81,7 @@ def main() -> int:
             print(f"  - {e}")
         return 1
 
-    print("Verifikasi kebijakan jaringan OK: izin dibatasi, SDK jaringan hanya iklan, dan keyboard bebas iklan.")
+    print("Verifikasi kebijakan jaringan OK: izin dibatasi, tanpa SDK jaringan, dan kode ime bebas jaringan.")
     return 0
 
 
