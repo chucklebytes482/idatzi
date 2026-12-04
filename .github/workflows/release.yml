@@ -273,3 +273,19 @@ jobs:
         if: always()
         shell: bash
         run: rm -rf "$RUNNER_TEMP/upload.jks"
+
+      - name: Beri tahu runee.fun
+        if: success()
+        env:
+          RUNEE_FUN_DISPATCH: ${{ secrets.RUNEE_FUN_DISPATCH }}
+        shell: bash
+        run: |
+          if [ -z "$RUNEE_FUN_DISPATCH" ]; then
+            echo "RUNEE_FUN_DISPATCH belum diisi; situs tidak dibangun ulang." >&2
+            exit 0
+          fi
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $RUNEE_FUN_DISPATCH" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/chucklebytes482/runee_fun/dispatches \
+            -d '{"event_type":"rilis-baru"}'

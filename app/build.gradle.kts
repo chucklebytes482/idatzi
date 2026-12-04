@@ -42,15 +42,13 @@ class RobolectricDepsArgProvider(
 }
 
 android {
-  namespace = "runee.fun.idatzi"
+  namespace = "runee.fun.keyboard"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.lotura.idatzi"
+    applicationId = "runee.fun.keyboard"
     minSdk = 24
     targetSdk = 36
-    // ID aplikasi AdMob. ID app idatzi dari akun AdMob pemilik.
-    manifestPlaceholders["admobAppId"] = "ca-app-pub-3625755605602275~2195915234"
     val baseVersionCode = 2
     val baseVersionName = "1.1"
     val ciVersionCode = System.getenv("CI_VERSION_CODE")?.toIntOrNull()
@@ -147,8 +145,7 @@ android {
 
 
 
-// Runtime dependencies. The only network SDK is Google Mobile Ads, used by the settings and
-// dictionary screens. Nothing in the IME package may depend on it (scripts/check_network_policy.py).
+// Runtime dependencies. Tanpa SDK iklan atau jaringan (scripts/check_network_policy.py).
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
   implementation(libs.androidx.activity.compose)
@@ -167,8 +164,6 @@ dependencies {
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.moshi.kotlin)
-  implementation(libs.play.services.ads)
-  implementation(libs.user.messaging.platform)
   testImplementation(libs.androidx.compose.ui.test.junit4)
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)

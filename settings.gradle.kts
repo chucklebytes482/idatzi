@@ -24,6 +24,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Idatzi"
+rootProject.name = "Keyboard"
 
 include(":app")

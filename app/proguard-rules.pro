@@ -20,7 +20,7 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
--keep class runee.fun.idatzi.model.** { *; }
+-keep class runee.fun.keyboard.model.** { *; }
 -keepclassmembers class * extends com.squareup.moshi.JsonAdapter {
     public <init>(...);
 }
@@ -28,7 +28,7 @@
     @com.squareup.moshi.FromJson <methods>;
     @com.squareup.moshi.ToJson <methods>;
 }
-# WorkManager masuk lewat play-services-ads (transitif). Tanpa aturan ini R8 merusak
+# WorkManager bisa masuk transitif. Tanpa aturan ini R8 merusak
 # androidx.work.impl.WorkDatabase_Impl, lalu app FC saat start (InitializationProvider).
 -keep class * extends androidx.room.RoomDatabase {
     <init>(...);

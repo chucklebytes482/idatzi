@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Idatzi</string>
-    <string name="ime_service_label">Idatzi Keyboard</string>
+    <string name="app_name">Keyboard</string>
+    <string name="ime_service_label">Keyboard</string>
     <string name="subtype_indonesian">Bahasa Indonesia (QWERTY)</string>
     <string name="subtype_english_us">English (US QWERTY)</string>
 
@@ -8,7 +8,7 @@
     <string name="ime_status_enabled_not_selected">Sudah Diaktifkan • Pilih sebagai Default</string>
     <string name="ime_status_disabled">Belum Diaktifkan di Sistem</string>
     <string name="action_enable_ime">Aktifkan di Setelan</string>
-    <string name="action_select_ime">Pilih Idatzi</string>
+    <string name="action_select_ime">Pilih Keyboard</string>
 
     <string name="device_backup">Cadangan Perangkat</string>
     <string name="encrypted_vxenc_file">Berkas VXENC terenkripsi</string>
@@ -20,13 +20,13 @@
     <string name="personal_dictionary">Kamus Pribadi</string>
     <string name="open_personal_dictionary">Buka Kamus Pribadi</string>
     <string name="dictionary_counts">%1$d kata • %2$d pintasan</string>
-    <string name="ime_primary_keyboard">Idatzi Aktif sebagai Keyboard Utama</string>
-    <string name="ime_choose_default">Sudah Diaktifkan • Pilih Idatzi sebagai Default</string>
-    <string name="ime_enable_in_system">Aktifkan Idatzi di Setelan Sistem untuk Dipakai</string>
+    <string name="ime_primary_keyboard">Keyboard Aktif sebagai Keyboard Utama</string>
+    <string name="ime_choose_default">Sudah Diaktifkan • Pilih Keyboard sebagai Default</string>
+    <string name="ime_enable_in_system">Aktifkan Keyboard di Setelan Sistem untuk Dipakai</string>
     <string name="active">Aktif</string>
     <string name="ime_enable_step">1. Aktifkan</string>
     <string name="ime_select_step">2. Pilih</string>
-    <string name="idatzi_settings">Setelan Idatzi</string>
+    <string name="keyboard_settings">Setelan Keyboard</string>
     <string name="back_to_settings">Kembali ke Setelan</string>
 
     <!-- Kamus Pribadi -->
@@ -107,7 +107,7 @@
     <string name="device_backup_sync_now">Sinkronkan sekarang</string>
     <string name="device_backup_unlock_and_sync">Buka &amp; sinkronkan</string>
     <string name="device_backup_lock_description">Kunci cadangan</string>
-    <string name="device_backup_footer">Berkas yang sudah ada digabungkan. Jika belum ada, Idatzi membuatnya. Cadangan berjalan otomatis setelah dibuka, sampai dikunci atau sesi aplikasi berakhir.</string>
+    <string name="device_backup_footer">Berkas yang sudah ada digabungkan. Jika belum ada, Keyboard membuatnya. Cadangan berjalan otomatis setelah dibuka, sampai dikunci atau sesi aplikasi berakhir.</string>
 
     <!-- Ditambahkan: teks dari kode Kotlin, mengikuti bahasa perangkat -->
     <string name="err_auth_failed">Kata sandi salah atau berkas VXENC rusak.</string>
@@ -133,7 +133,7 @@
     <string name="sync_up_to_date">Cadangan VXENC tersinkron.</string>
     <string name="err_sync_generic">Cadangan tidak dapat disinkronkan. Periksa folder dan coba lagi.</string>
     <string name="err_not_readable_vxenc">Berkas cadangan tidak dapat dibaca sebagai VXENC. Cadangan tidak diubah.</string>
-    <string name="err_vxenc_unsupported">Isi VXENC bukan cadangan Idatzi yang didukung atau datanya rusak.</string>
+    <string name="err_vxenc_unsupported">Isi VXENC bukan cadangan Keyboard yang didukung atau datanya rusak.</string>
     <string name="err_seed_unreadable">Seed A2F tidak dapat dibaca. Cadangan tidak diubah.</string>
     <string name="err_phrase_unreadable_backup">Frasa tidak dapat dibaca. Cadangan tidak diubah.</string>
     <string name="err_timestamp">Timestamp bukan bilangan bulat.</string>
@@ -199,15 +199,15 @@
     <string name="enter_go">Buka</string>
     <string name="playground_live_test">Uji Ketik Langsung</string>
     <string name="playground_hint">Tahan ⌫ untuk hapus terus • Gunakan Ctrl untuk Z/X/C/V</string>
-    <string name="playground_sample">Halo Idatzi, uji hapus dan fungsi Ctrl.</string>
+    <string name="playground_sample">Halo Keyboard, uji hapus dan fungsi Ctrl.</string>
     <string name="playground_example">Contoh</string>
-    <string name="playground_placeholder">Ketuk tombol keyboard Idatzi di bawah atau tekan Contoh untuk mulai...</string>
+    <string name="playground_placeholder">Ketuk tombol keyboard Keyboard di bawah atau tekan Contoh untuk mulai...</string>
     <string name="cd_copy_to_clipboard">Salin ke papan klip</string>
     <string name="cd_clear_text">Bersihkan teks</string>
     <string name="selection_status">Menyorot %1$s huruf: \"%2$s\"</string>
     <string name="cursor_status_focus">Kursor di posisi %1$s (menyorot huruf \'%2$s\')</string>
     <string name="cursor_status_end">Kursor di akhir teks (posisi %1$s)</string>
-    <string name="ime_enable_all_apps">Aktifkan Idatzi di Setelan Sistem untuk Dipakai di Semua Aplikasi</string>
+    <string name="ime_enable_all_apps">Aktifkan Keyboard di Setelan Sistem untuk Dipakai di Semua Aplikasi</string>
     <string name="height_normal">Normal</string>
     <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_english_us">Inggris (AS)</string>

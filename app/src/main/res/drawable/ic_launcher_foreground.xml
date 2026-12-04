@@ -1,36 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kanvas 108dp, area aman 72dp di tengah. Cincin empat warna Google (merah, kuning, hijau, biru) dengan huruf i gelap (#202124) di tengah. -->
+<!-- Kanvas 108dp, area aman 72dp. Glyph keyboard (Material Symbols outlined, Apache 2.0, pustaka/ikon/outlined/keyboard.svg) skala 0,075 dari viewBox 960, lebar 60dp, berpusat di (54,54). Warna biru #4285F4. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:strokeColor="#EA4335"
-        android:strokeWidth="10"
-        android:strokeLineCap="butt"
-        android:pathData="M56.6,24.1 A30,30 0 0 1 83.9,51.4" />
-    <path
-        android:strokeColor="#FBBC05"
-        android:strokeWidth="10"
-        android:strokeLineCap="butt"
-        android:pathData="M83.9,56.6 A30,30 0 0 1 56.6,83.9" />
-    <path
-        android:strokeColor="#34A853"
-        android:strokeWidth="10"
-        android:strokeLineCap="butt"
-        android:pathData="M50.4,83.9 A30,30 0 0 1 24.1,56.6" />
-    <path
-        android:strokeColor="#4285F4"
-        android:strokeWidth="10"
-        android:strokeLineCap="butt"
-        android:pathData="M24.1,51.4 A30,30 0 0 1 50.4,24.1" />
-    <path
-        android:fillColor="#202124"
-        android:pathData="M50.8,41.5 A3.2,3.2 0 1 0 57.2,41.5 A3.2,3.2 0 1 0 50.8,41.5 Z" />
-    <path
-        android:strokeColor="#202124"
-        android:strokeWidth="5"
-        android:strokeLineCap="round"
-        android:pathData="M54,50 V66" />
+    <group
+        android:translateX="18"
+        android:translateY="90"
+        android:scaleX="0.075"
+        android:scaleY="0.075">
+        <path
+            android:fillColor="#4285F4"
+            android:pathData="M160-200q-33 0-56.5-23.5T80-280v-400q0-33 23.5-56.5T160-760h640q33 0 56.5 23.5T880-680v400q0 33-23.5 56.5T800-200H160Zm0-80h640v-400H160v400Zm160-40h320v-80H320v80ZM200-440h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80ZM200-560h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80Zm120 0h80v-80h-80v80ZM160-280v-400 400Z" />
+    </group>
 </vector>

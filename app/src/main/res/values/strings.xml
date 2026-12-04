@@ -1,13 +1,13 @@
 <resources>
-    <string name="app_name">Idatzi</string>
-    <string name="ime_service_label">Idatzi Keyboard</string>
+    <string name="app_name">Keyboard</string>
+    <string name="ime_service_label">Keyboard</string>
     <string name="subtype_indonesian">Bahasa Indonesia (QWERTY)</string>
     <string name="subtype_english_us">English (US QWERTY)</string>
     <string name="ime_status_active">Keyboard Active &amp; Ready</string>
     <string name="ime_status_enabled_not_selected">Enabled • Choose as Default</string>
     <string name="ime_status_disabled">Not Enabled in System Settings</string>
     <string name="action_enable_ime">Enable in Settings</string>
-    <string name="action_select_ime">Choose Idatzi</string>
+    <string name="action_select_ime">Choose Keyboard</string>
 
     <string name="device_backup">Device Backup</string>
     <string name="encrypted_vxenc_file">Encrypted VXENC file</string>
@@ -19,13 +19,13 @@
     <string name="personal_dictionary">Personal Dictionary</string>
     <string name="open_personal_dictionary">Open Personal Dictionary</string>
     <string name="dictionary_counts">Words: %1$d • Shortcuts: %2$d</string>
-    <string name="ime_primary_keyboard">Idatzi Is the Default Keyboard</string>
-    <string name="ime_choose_default">Enabled • Choose Idatzi as Default</string>
-    <string name="ime_enable_in_system">Enable Idatzi in System Settings to Use It</string>
+    <string name="ime_primary_keyboard">Keyboard Is the Default Keyboard</string>
+    <string name="ime_choose_default">Enabled • Choose Keyboard as Default</string>
+    <string name="ime_enable_in_system">Enable Keyboard in System Settings to Use It</string>
     <string name="active">Active</string>
     <string name="ime_enable_step">1. Enable</string>
     <string name="ime_select_step">2. Select</string>
-    <string name="idatzi_settings">Idatzi Settings</string>
+    <string name="keyboard_settings">Keyboard Settings</string>
     <string name="back_to_settings">Back to Settings</string>
 
     <!-- Kamus Pribadi -->
@@ -106,7 +106,7 @@
     <string name="device_backup_sync_now">Sync now</string>
     <string name="device_backup_unlock_and_sync">Unlock &amp; sync</string>
     <string name="device_backup_lock_description">Lock backup</string>
-    <string name="device_backup_footer">Existing files are merged. If none exists, Idatzi creates one. Backup runs automatically after unlocking, until it is locked or the app session ends.</string>
+    <string name="device_backup_footer">Existing files are merged. If none exists, Keyboard creates one. Backup runs automatically after unlocking, until it is locked or the app session ends.</string>
 
     <!-- Ditambahkan: teks dari kode Kotlin, mengikuti bahasa perangkat -->
     <string name="err_auth_failed">Wrong password or damaged VXENC file.</string>
@@ -132,7 +132,7 @@
     <string name="sync_up_to_date">VXENC backup is in sync.</string>
     <string name="err_sync_generic">The backup could not be synced. Check the folder and try again.</string>
     <string name="err_not_readable_vxenc">The backup file could not be read as VXENC. The backup was not changed.</string>
-    <string name="err_vxenc_unsupported">The VXENC content is not a supported Idatzi backup or its data is damaged.</string>
+    <string name="err_vxenc_unsupported">The VXENC content is not a supported Keyboard backup or its data is damaged.</string>
     <string name="err_seed_unreadable">The 2FA seed could not be read. The backup was not changed.</string>
     <string name="err_phrase_unreadable_backup">The phrase could not be read. The backup was not changed.</string>
     <string name="err_timestamp">The timestamp is not an integer.</string>
@@ -198,15 +198,15 @@
     <string name="enter_go">Go</string>
     <string name="playground_live_test">Live typing test</string>
     <string name="playground_hint">Hold ⌫ to keep deleting • Use Ctrl for Z/X/C/V</string>
-    <string name="playground_sample">Hello Idatzi, test delete and the Ctrl function.</string>
+    <string name="playground_sample">Hello Keyboard, test delete and the Ctrl function.</string>
     <string name="playground_example">Example</string>
-    <string name="playground_placeholder">Tap the Idatzi keyboard keys below or press Example to start...</string>
+    <string name="playground_placeholder">Tap the Keyboard keyboard keys below or press Example to start...</string>
     <string name="cd_copy_to_clipboard">Copy to clipboard</string>
     <string name="cd_clear_text">Clear text</string>
     <string name="selection_status">Selecting %1$s characters: \"%2$s\"</string>
     <string name="cursor_status_focus">Cursor at position %1$s (selecting letter \'%2$s\')</string>
     <string name="cursor_status_end">Cursor at end of text (position %1$s)</string>
-    <string name="ime_enable_all_apps">Enable Idatzi in system settings to use it in all apps</string>
+    <string name="ime_enable_all_apps">Enable Keyboard in system settings to use it in all apps</string>
     <string name="height_normal">Normal</string>
     <string name="language_indonesian">Indonesian</string>
     <string name="language_english_us">English (US)</string>

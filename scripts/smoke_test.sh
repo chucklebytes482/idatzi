@@ -4,7 +4,7 @@
 # script secara terpisah, jadi logika ada di sini, bukan di YAML.
 set -euo pipefail
 
-APP_PACKAGE="${APP_PACKAGE:-com.lotura.idatzi}"
+APP_PACKAGE="${APP_PACKAGE:-runee.fun.keyboard}"
 
 adb wait-for-device
 adb install -r app/build/outputs/apk/debug/app-debug.apk
