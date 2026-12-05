@@ -170,9 +170,9 @@ class AutoShortcutTest {
             entries.first().copy(id = "other", word = "Admin", shortcut = "pwda")
         )
         // Tampilan disensor 5 karakter awal lalu "…"; sisipan tetap kata utuh.
-        assertEquals(List(7) { "Gamba…" }, DictionaryEngine.findPagedShortcutWords("PWG", entries + excluded))
+        assertEquals(List(7) { "Gamba…" }, DictionaryEngine.findPagedShortcutWords("PWDG", entries + excluded))
         assertEquals((7 downTo 1).map { "Gambar $it" },
-            DictionaryEngine.findPagedShortcutChoices("PWG", entries + excluded).map { it.insertText })
+            DictionaryEngine.findPagedShortcutChoices("PWDG", entries + excluded).map { it.insertText })
         assertEquals("pwdg", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_KATA_SANDI, "Gambar 2"))
         assertTrue(DictionaryEngine.findPagedShortcutWords("pwd", entries).isEmpty())
     }

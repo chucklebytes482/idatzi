@@ -15,7 +15,7 @@ class TrashedSecretBackupTest {
     private val phrase = "abandon ability able about above absent absorb abstract absurd abuse access accident"
 
     private fun trashedFrasa(deleted: Boolean = true) = PersonalDictionaryEntry(
-        id = "frasa-1",
+        id = "phrs-1",
         word = "abandon\nlabel",
         shortcut = "phrsa",
         folder = SettingsRepository.FOLDER_SAMPAH,

@@ -1538,13 +1538,13 @@ class ExampleRobolectricTest {
         }
 
         composeRule.waitForIdle()
-        // All 9 primary folders + custom folder + root entry fit in a single frame for deterministic bounds checks
+        // All 8 primary folders + custom folder + root entry fit in a single frame for deterministic bounds checks
         val nomorBounds = composeRule.onNodeWithTag("folder_item_num").fetchSemanticsNode().boundsInRoot
         val frasaBounds = composeRule.onNodeWithTag("folder_item_phrs").fetchSemanticsNode().boundsInRoot
-        val pribadiBounds = composeRule.onNodeWithTag("folder_item_prib").fetchSemanticsNode().boundsInRoot
-        val sandiBounds = composeRule.onNodeWithTag("folder_item_pw").fetchSemanticsNode().boundsInRoot
-        val kredBounds = composeRule.onNodeWithTag("folder_item_kred").fetchSemanticsNode().boundsInRoot
-        val balasanBounds = composeRule.onNodeWithTag("folder_item_bc").fetchSemanticsNode().boundsInRoot
+        val pribadiBounds = composeRule.onNodeWithTag("folder_item_priv").fetchSemanticsNode().boundsInRoot
+        val sandiBounds = composeRule.onNodeWithTag("folder_item_pwd").fetchSemanticsNode().boundsInRoot
+        val kredBounds = composeRule.onNodeWithTag("folder_item_env").fetchSemanticsNode().boundsInRoot
+        val balasanBounds = composeRule.onNodeWithTag("folder_item_snip").fetchSemanticsNode().boundsInRoot
         val kerjaBounds = composeRule.onNodeWithTag("folder_item_Kerja").fetchSemanticsNode().boundsInRoot
         val rootEntryBounds = composeRule.onNodeWithTag("dictionary_item_e_root").fetchSemanticsNode().boundsInRoot
 
@@ -1568,7 +1568,7 @@ class ExampleRobolectricTest {
         assertTrue(composeRule.onAllNodesWithTag("add_folder_button").fetchSemanticsNodes().isEmpty())
 
         // Open Balasan Cepat -> breadcrumb tampil di dalam folder utama
-        composeRule.onNodeWithTag("folder_item_bc").performClick()
+        composeRule.onNodeWithTag("folder_item_snip").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("folder_breadcrumb_bar").assertIsDisplayed()
         assertTrue(composeRule.onAllNodesWithTag("add_folder_button").fetchSemanticsNodes().isEmpty())
@@ -1710,6 +1710,7 @@ class ExampleRobolectricTest {
         // Type shortcut "pwd" into password box -> personal dictionary suggestion chip appears!
         composeRule.onNodeWithTag("key_p").performClick()
         composeRule.onNodeWithTag("key_w").performClick()
+        composeRule.onNodeWithTag("key_d").performClick()
         composeRule.waitForIdle()
         assertEquals("pwd", buffer)
         // Bilah menampilkan 5 karakter awal lalu "…"; sisipan tetap kata sandi utuh.

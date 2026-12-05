@@ -789,9 +789,7 @@ class KeyboardEngineUnitTest {
         assertEquals("Kerja CS", SettingsRepository.normalizeFolderPath("  Kerja \\ CS  "))
         assertEquals("gm", SettingsRepository.normalizeFolderPath("GM"))
         assertEquals("num", SettingsRepository.normalizeFolderPath("Num"))
-        assertEquals("priv", SettingsRepository.normalizeFolderPath("PRIB"))
         assertEquals("pwd", SettingsRepository.normalizeFolderPath("pwd"))
-        assertEquals("env", SettingsRepository.normalizeFolderPath("KRED"))
         assertEquals("snip", SettingsRepository.normalizeFolderPath("snip"))
         assertEquals("balasan cepat", SettingsRepository.normalizeFolderPath("balasan cepat"))
         assertEquals("Keuangan", SettingsRepository.normalizeFolderPath("Keuangan"))
@@ -799,7 +797,7 @@ class KeyboardEngineUnitTest {
         assertFalse(SettingsRepository.normalizeFolderPath("A/B/C").contains('/'))
 
         val ordered = SettingsRepository.normalizeOrderedFolders(
-            explicitFolders = listOf("Kerja", "PW", "env"),
+            explicitFolders = listOf("Kerja", "PWD", "env"),
             entries = emptyList()
         )
         assertEquals(
@@ -872,6 +870,7 @@ class KeyboardEngineUnitTest {
         controller.configureForEditor(true, runee.`fun`.keyboard.ime.EnterActionType.DONE, settings, entries)
         controller.onCharacterTap("p", settings, entries)
         controller.onCharacterTap("w", settings, entries)
+        controller.onCharacterTap("d", settings, entries)
         assertEquals("pwd", controller.currentTypedText)
         controller.onSuggestionTap("Rahasia!2026", settings, entries)
         assertEquals("", controller.currentTypedText)

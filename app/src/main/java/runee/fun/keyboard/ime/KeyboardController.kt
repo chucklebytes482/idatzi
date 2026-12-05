@@ -548,7 +548,7 @@ class KeyboardController(
         val isUsedInPersonalShortcut = rawChar.length == 1 && !rawChar[0].isWhitespace() && !rawChar[0].isLetterOrDigit() && personalEntries.any {
             !it.deleted && it.shortcut.isNotBlank() && it.shortcut.contains(rawChar[0], ignoreCase = true)
         } && (rawChar[0] != '.' || run {
-            // Titik hanya bagian kata jika membentuk awalan pintasan (pintasan lama berformat "autgoogle.com" sebelum migrasi V6).
+            // Titik hanya bagian kata jika membentuk awalan pintasan (mis. pintasan yang memuat nama domain).
             val candidate = localWordPlain.toString() + "."
             personalEntries.any {
                 !it.deleted && it.shortcut.isNotBlank() && it.shortcut.startsWith(candidate, ignoreCase = true)

@@ -7,9 +7,8 @@ import org.junit.Test
 
 class FolderRenameTest {
     @Test
-    fun oldFolderNamesStayCustomAndPrimaryCodesStillMatch() {
+    fun customFolderNamesKeepTheirNameAndRetiredCodesStayRetired() {
         assertEquals("gm", SettingsRepository.normalizeFolderPath("GM"))
-        assertEquals("pwd", SettingsRepository.normalizeFolderPath("Pw"))
         assertEquals("Gmail", SettingsRepository.normalizeFolderPath("Gmail"))
         assertEquals("Kata Sandi", SettingsRepository.normalizeFolderPath("Kata Sandi"))
         assertEquals("Sampah", SettingsRepository.normalizeFolderPath("Sampah"))
@@ -18,8 +17,8 @@ class FolderRenameTest {
 
     @Test
     fun customFolderClashingWithNewNameIsReported() {
-        val clashes = SettingsRepository.customFoldersClashingWithPrimary(listOf("PW", "snip", "Kerja", "GM"))
-        assertEquals(setOf("PW", "snip"), clashes)
+        val clashes = SettingsRepository.customFoldersClashingWithPrimary(listOf("PWD", "snip", "Kerja", "GM"))
+        assertEquals(setOf("PWD", "snip"), clashes)
     }
 
     @Test
