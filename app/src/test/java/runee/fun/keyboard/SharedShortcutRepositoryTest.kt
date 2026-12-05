@@ -37,6 +37,7 @@ class SharedShortcutRepositoryTest {
             """.trimIndent()
         }
         val repository = SettingsRepository(dataStore)
+        repository.regenerateAutoShortcuts()
         repository.upsertDictionaryEntry("", "", "id-ID", "totp-1", "totp", email = "ignored@example.test",
             website = "https://login.new.example/path")
         val entries = repository.dictionaryFlow.first { list -> list.any { it.id == "pwd-2" && it.shortcut == "pwdg" } }
