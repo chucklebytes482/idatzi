@@ -199,7 +199,7 @@
     <string name="enter_done">Selesai</string>
     <string name="enter_go">Buka</string>
     <string name="playground_live_test">Uji Ketik Langsung</string>
-    <string name="playground_hint">Tahan ⌫ untuk hapus terus • Gunakan Ctrl untuk Z/X/C/V</string>
+    <string name="playground_hint">Tahan ⌫ untuk hapus terus • Gunakan Ctrl untuk X/C/V</string>
     <string name="playground_sample">Halo Keyboard, uji hapus dan fungsi Ctrl.</string>
     <string name="playground_example">Contoh</string>
     <string name="playground_placeholder">Ketuk tombol keyboard Keyboard di bawah atau tekan Contoh untuk mulai...</string>

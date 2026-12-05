@@ -617,17 +617,6 @@ class KeyboardImeService : InputMethodService() {
             }
         }
 
-        override fun undo(): Boolean {
-            val ic = icProvider() ?: return false
-            markSelfEdit()
-            return runCatching {
-                if (!ic.performContextMenuAction(android.R.id.undo)) {
-                    sendCtrlKey(ic, KeyEvent.KEYCODE_Z)
-                }
-                true
-            }.getOrDefault(false)
-        }
-
         override fun copy(): String {
             val ic = icProvider() ?: return ""
             return runCatching {

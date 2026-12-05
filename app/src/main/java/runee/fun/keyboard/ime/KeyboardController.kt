@@ -79,7 +79,6 @@ interface ImeTarget {
     fun moveCursorVertical(deltaLines: Int)
     fun moveCursorToEdge(toStart: Boolean)
     fun selectAll()
-    fun undo(): Boolean = false
     fun copy(): String = getSelectedText()
     fun cut(): String = getSelectedText()
     fun paste(fallbackText: String): Boolean {
@@ -118,18 +117,8 @@ class TextFieldImeTarget(
     private val onOpenAppSettings: () -> Unit = {}
 ) : ImeTarget {
 
-    private val undoStack = ArrayDeque<TextFieldValue>()
     var lastSentCtrlCombo: String? = null
         private set
-
-    private fun pushUndoSnapshot(current: TextFieldValue) {
-        if (current.text.length > 50_000) return
-        if (undoStack.lastOrNull()?.text == current.text) return
-        if (undoStack.size >= 50) {
-            undoStack.removeFirst()
-        }
-        undoStack.addLast(current)
-    }
 
     override fun openAppSettings() {
         onOpenAppSettings()
@@ -151,7 +140,6 @@ class TextFieldImeTarget(
 
     override fun commitText(text: String) {
         val v = getValue()
-        pushUndoSnapshot(v)
         val min = v.selection.min.coerceIn(0, v.text.length)
         val max = v.selection.max.coerceIn(0, v.text.length)
         val newText = v.text.substring(0, min) + text + v.text.substring(max)
@@ -164,11 +152,9 @@ class TextFieldImeTarget(
         val min = v.selection.min.coerceIn(0, v.text.length)
         val max = v.selection.max.coerceIn(0, v.text.length)
         if (max > min) {
-            pushUndoSnapshot(v)
             val newText = v.text.substring(0, min) + v.text.substring(max)
             setValue(TextFieldValue(text = newText, selection = TextRange(min)))
         } else if (min > 0) {
-            pushUndoSnapshot(v)
             val delStart = (min - count).coerceAtLeast(0)
             val newText = v.text.substring(0, delStart) + v.text.substring(min)
             setValue(TextFieldValue(text = newText, selection = TextRange(delStart)))
@@ -180,11 +166,9 @@ class TextFieldImeTarget(
         val min = v.selection.min.coerceIn(0, v.text.length)
         val max = v.selection.max.coerceIn(0, v.text.length)
         if (max > min) {
-            pushUndoSnapshot(v)
             val newText = v.text.substring(0, min) + v.text.substring(max)
             setValue(TextFieldValue(text = newText, selection = TextRange(min)))
         } else if (min > 0) {
-            pushUndoSnapshot(v)
             val delStart = shiftIndexByCodePoints(v.text, min, -1)
             val newText = v.text.substring(0, delStart) + v.text.substring(min)
             setValue(TextFieldValue(text = newText, selection = TextRange(delStart)))
@@ -193,7 +177,6 @@ class TextFieldImeTarget(
 
     override fun replaceWordBeforeCursor(oldWordLength: Int, newText: String) {
         val v = getValue()
-        pushUndoSnapshot(v)
         val end = v.selection.start.coerceIn(0, v.text.length)
         val start = (end - oldWordLength).coerceAtLeast(0)
         val updated = v.text.substring(0, start) + newText + v.text.substring(end)
@@ -232,13 +215,6 @@ class TextFieldImeTarget(
         val v = getValue()
         setValue(v.copy(selection = TextRange(0, v.text.length)))
     }
-
-    override fun undo(): Boolean {
-        val prev = if (undoStack.isNotEmpty()) undoStack.removeLast() else return false
-        setValue(prev)
-        return true
-    }
-
 
     override fun copy(): String = getSelectedText()
 
@@ -504,7 +480,7 @@ class KeyboardController(
         if (ctrlState != CtrlState.OFF && rawChar.length == 1 && rawChar[0].isLetter()) {
             val lower = rawChar[0].lowercaseChar()
             if (lower !in CTRL_ALLOWED_LETTERS) {
-                // Ctrl+huruf selain A, C, X, V, Z tidak didukung: Ctrl mati, huruf diketik biasa.
+                // Ctrl+huruf selain A, C, X, V tidak didukung: Ctrl mati, huruf diketik biasa.
                 resetCtrlMode()
             } else {
                 runCatching {
@@ -525,7 +501,6 @@ class KeyboardController(
                                 onCtrlPaste("", settings, personalEntries)
                             }
                         }
-                        'z' -> onCtrlUndo(settings, personalEntries)
                     }
                 }.onFailure {
                     clipboardStatusMessage = KeyboardApp.getString(R.string.ctrl_combo_failed, lower.uppercaseChar())
@@ -799,15 +774,6 @@ class KeyboardController(
         clearLocalWordBuffer()
         target.selectAll()
         syncSelectedPreviewFromTarget(hasSelectionHint = null)
-    }
-
-    fun onCtrlUndo(
-        settings: KeyboardSettings,
-        personalEntries: List<PersonalDictionaryEntry>
-    ) {
-        target.undo()
-        invalidateLocalWordCache()
-        refreshState(settings, personalEntries)
     }
 
     fun onCtrlSelectAll() {
@@ -1088,7 +1054,7 @@ class KeyboardController(
         const val MAX_LIVE_PREVIEW_CHARS = 120
         const val CTRL_STICKY_CHAR_LIMIT = 1
         /** Satu-satunya kombinasi Ctrl+huruf yang didukung. */
-        val CTRL_ALLOWED_LETTERS = setOf('a', 'c', 'x', 'v', 'z')
+        val CTRL_ALLOWED_LETTERS = setOf('a', 'c', 'x', 'v')
         private const val MAX_ACTIVE_WORD_READ_UTF16 = 60
 
         fun extractCurrentWord(before: String): String =

@@ -667,21 +667,21 @@ class ExampleRobolectricTest {
         composeRule.waitForIdle()
         assertEquals("Halo a", value.text)
 
-        // Single tap Ctrl -> ARMED for 1 letter action: Undo (1/1, auto-OFF)
+        // Ctrl+Z tidak didukung: Ctrl mati setelah 1 huruf, z diketik biasa (tanpa undo)
         composeRule.onNodeWithTag("key_ctrl").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription(resString(R.string.ctrl_armed)).assertIsDisplayed()
         composeRule.onNodeWithTag("key_z").performClick()
         composeRule.waitForIdle()
-        assertEquals("Halo ", value.text)
+        assertEquals("Halo az", value.text)
         composeRule.onNodeWithContentDescription(resString(R.string.ctrl_off)).assertIsDisplayed()
         assertTrue(
             composeRule.onAllNodesWithTag("ctrl_armed_indicator", useUnmergedTree = true)
                 .fetchSemanticsNodes().isEmpty()
         )
 
-        // Retype the letter (Ctrl is OFF) to restore "Halo a"
-        composeRule.onNodeWithTag("key_a").performClick()
+        // Hapus z dengan backspace untuk kembali ke "Halo a"
+        composeRule.onNodeWithTag("key_backspace").performClick()
         composeRule.waitForIdle()
         assertEquals("Halo a", value.text)
 

@@ -198,7 +198,7 @@
     <string name="enter_done">Done</string>
     <string name="enter_go">Go</string>
     <string name="playground_live_test">Live typing test</string>
-    <string name="playground_hint">Hold ⌫ to keep deleting • Use Ctrl for Z/X/C/V</string>
+    <string name="playground_hint">Hold ⌫ to keep deleting • Use Ctrl for X/C/V</string>
     <string name="playground_sample">Hello Keyboard, test delete and the Ctrl function.</string>
     <string name="playground_example">Example</string>
     <string name="playground_placeholder">Tap the Keyboard keyboard keys below or press Example to start...</string>

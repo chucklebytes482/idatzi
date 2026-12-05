@@ -44,7 +44,6 @@ Text you copy is kept in the Clipboard panel. The history lives in memory only. 
    - C: copy
    - X: cut
    - V: paste
-   - Z: undo
 3. Ctrl turns off automatically after one letter, Delete, Space, or Enter. Tap Ctrl again to turn it off right away.
 
 ## Symbols

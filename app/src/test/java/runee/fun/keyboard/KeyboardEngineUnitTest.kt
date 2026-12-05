@@ -5,6 +5,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import runee.`fun`.keyboard.data.DictionaryEngine
 import runee.`fun`.keyboard.data.FontStyleConverter
 import runee.`fun`.keyboard.data.SettingsRepository
+import runee.`fun`.keyboard.ime.CtrlState
 import runee.`fun`.keyboard.ime.KeyboardController
 import runee.`fun`.keyboard.ime.ShiftState
 import runee.`fun`.keyboard.ime.suggestionChipLines
@@ -174,7 +175,7 @@ class KeyboardEngineUnitTest {
     }
 
     @Test
-    fun keyboardController_ctrlUndoRedoCutCopyPasteSelectAll() {
+    fun keyboardController_ctrlZDoesNotUndoAndCutCopyPasteSelectAllStillWork() {
         var tf = TextFieldValue("")
         val settings = KeyboardSettings()
         val controller = KeyboardController(
@@ -189,10 +190,13 @@ class KeyboardEngineUnitTest {
         "dunia".forEach { ch -> controller.onCharacterTap(ch.toString(), settings, emptyList()) }
         assertEquals("halo dunia", tf.text)
 
-        // Ctrl+Z undoes last keystroke; retype the letter to get back to "halo dunia"
-        controller.onCtrlUndo(settings, emptyList())
-        assertEquals("halo duni", tf.text)
-        controller.onCharacterTap("a", settings, emptyList())
+        // Ctrl+Z tidak didukung: Ctrl mati dan huruf z diketik biasa, tanpa undo
+        assertFalse('z' in KeyboardController.CTRL_ALLOWED_LETTERS)
+        controller.onCtrlTap()
+        controller.onCharacterTap("z", settings, emptyList())
+        assertEquals("halo duniaz", tf.text)
+        assertEquals(CtrlState.OFF, controller.ctrlState)
+        controller.onBackspaceTap(settings, emptyList())
         assertEquals("halo dunia", tf.text)
 
         // Ctrl+A selects all text, Ctrl+C copies without mutating

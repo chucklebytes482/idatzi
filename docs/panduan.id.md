@@ -44,7 +44,6 @@ Teks yang Anda salin tersimpan di panel Papan Klip. Riwayat ini hanya ada di mem
    - C: salin
    - X: potong
    - V: tempel
-   - Z: urungkan
 3. Ctrl mati otomatis setelah satu huruf, tombol Hapus, Spasi, atau Enter. Ketuk Ctrl lagi untuk mematikannya seketika.
 
 ## Simbol
