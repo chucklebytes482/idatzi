@@ -6,28 +6,20 @@ import android.security.keystore.KeyProperties
 import runee.`fun`.keyboard.KeyboardApp
 import runee.`fun`.keyboard.R
 import java.security.KeyStore
-import java.security.MessageDigest
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
-import javax.crypto.spec.SecretKeySpec
 
 /**
  * Seed lokal memakai kunci AES-GCM non-exportable di Android Keystore.
- * Format v2: k2:base64(iv):base64(ciphertext). Cadangan portabel memakai password terpisah.
- * Kunci v1 hanya untuk membaca/migrasi data lama, tidak untuk menulis data baru.
+ * Format: k2:base64(iv):base64(ciphertext). Cadangan portabel memakai password terpisah.
+ * Nilai tanpa prefix k2: dianggap tidak valid.
  */
 object SecretVault {
     private const val TRANSFORMATION = "AES/GCM/NoPadding"
     private const val GCM_TAG_BITS = 128
     private const val IV_BYTES = 12
-    private const val KEY_MATERIAL = "Keyboard-A2F-seed-v1"
-
-    private val legacyKey: SecretKey by lazy {
-        val digest = MessageDigest.getInstance("SHA-256").digest(KEY_MATERIAL.toByteArray(Charsets.UTF_8))
-        SecretKeySpec(digest, "AES")
-    }
 
     @Synchronized
     private fun deviceKey(): SecretKey {
@@ -75,15 +67,15 @@ object SecretVault {
 
     private fun decryptRawOrNull(cipherText: String): String? {
         if (cipherText.isBlank()) return null
+        if (!isDeviceCipher(cipherText)) return null
         return try {
-            val modern = isDeviceCipher(cipherText)
             val parts = cipherText.removePrefix("k2:").split(':')
             if (parts.size != 2) return null
             val iv = Base64.decode(parts[0], Base64.NO_WRAP)
             val bytes = Base64.decode(parts[1], Base64.NO_WRAP)
             if (iv.size != IV_BYTES || bytes.size < 16) return null
             val cipher = Cipher.getInstance(TRANSFORMATION)
-            cipher.init(Cipher.DECRYPT_MODE, if (modern) deviceKey() else legacyKey, GCMParameterSpec(GCM_TAG_BITS, iv))
+            cipher.init(Cipher.DECRYPT_MODE, deviceKey(), GCMParameterSpec(GCM_TAG_BITS, iv))
             String(cipher.doFinal(bytes), Charsets.UTF_8)
         } catch (_: Exception) {
             null
