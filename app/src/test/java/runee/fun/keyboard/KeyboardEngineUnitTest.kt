@@ -11,7 +11,6 @@ import runee.`fun`.keyboard.ime.suggestionChipLines
 import runee.`fun`.keyboard.ime.TextFieldImeTarget
 import runee.`fun`.keyboard.model.KeyboardSettings
 import runee.`fun`.keyboard.model.PersonalDictionaryEntry
-import runee.`fun`.keyboard.model.WordPersonalityStat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -458,12 +457,6 @@ class KeyboardEngineUnitTest {
         assertTrue(DictionaryEngine.getSuggestions("sek", "", emptyList()).suggestions.isEmpty())
         assertTrue(DictionaryEngine.getSuggestions("tomo", "", emptyList()).suggestions.isEmpty())
 
-        // Non-personal personality history words must NOT be suggested
-        val nonPersonalPersonality = mapOf(
-            "sekarang" to WordPersonalityStat(word = "sekarang", usageCount = 99, lastUsedMillis = 1000L)
-        )
-        assertTrue(DictionaryEngine.getSuggestions("", "", emptyList(), nonPersonalPersonality, 1000L).suggestions.isEmpty())
-        assertTrue(DictionaryEngine.getSuggestions("sek", "", emptyList(), nonPersonalPersonality, 1000L).suggestions.isEmpty())
 
         // Personal dictionary entries (short or long) remain suggested by shortcut and prefix
         val personal = mutableListOf<PersonalDictionaryEntry>()
@@ -496,20 +489,17 @@ class KeyboardEngineUnitTest {
     }
 
     @Test
-    fun dictionaryEngine_prefixBucketKeepsAllWordsSoPersonalityCanRankThem() {
-        // Lebih dari 32 kata dengan awalan "kanto" (saran prefix mulai 5 karakter): kata yang paling sering dipakai di urutan terakhir tetap harus muncul.
-        val personal = (1..40).map {
-            PersonalDictionaryEntry(id = "k$it", word = "kanto$it", updatedAtMillis = it.toLong())
-        } + PersonalDictionaryEntry(id = "utama", word = "Kantor utama", updatedAtMillis = 0L)
-        val personality = mapOf(
-            "kantor utama" to WordPersonalityStat(word = "Kantor utama", usageCount = 50, lastUsedMillis = 1_000L)
-        )
+    fun dictionaryEngine_prefixBucketKeepsAllWordsSoLengthClosenessCanRankThem() {
+        // Lebih dari 32 kata dengan awalan "kanto" (saran prefix mulai 5 karakter). Kata yang paling dekat panjangnya
+        // dengan ketikan ada di urutan terakhir input; harus tetap ditemukan dan menjadi saran pertama.
+        val fillers = (1..40).map {
+            PersonalDictionaryEntry(id = "k$it", word = "kanto" + "x".repeat(20) + it, updatedAtMillis = it.toLong())
+        }
+        val personal = fillers + PersonalDictionaryEntry(id = "utama", word = "Kantor utama", updatedAtMillis = 0L)
         val suggestions = DictionaryEngine.getSuggestions(
             currentWord = "kanto",
             previousWord = "",
-            personalEntries = personal,
-            personality = personality,
-            nowMillis = 1_000L
+            personalEntries = personal
         ).suggestions
         assertEquals("Kantor utama", suggestions.first())
     }
@@ -566,30 +556,22 @@ class KeyboardEngineUnitTest {
     }
 
     @Test
-    fun multiShortcut_shows3MatchesByPersonalityAndSpacebarPreservesTypedText() {
+    fun multiShortcut_shows3MatchesByRecencyAndSpacebarPreservesTypedText() {
         val entries = listOf(
             PersonalDictionaryEntry(id = "1", word = "Selamat pagi", shortcut = "sl", updatedAtMillis = 10L),
             PersonalDictionaryEntry(id = "2", word = "Selamat siang", shortcut = "sl", updatedAtMillis = 20L),
             PersonalDictionaryEntry(id = "3", word = "Selamat malam", shortcut = "sl", updatedAtMillis = 30L),
             PersonalDictionaryEntry(id = "4", word = "Salam hangat", shortcut = "sl", updatedAtMillis = 5L)
         )
-        val now = 1_000_000L
-        val personality = mapOf(
-            "salam hangat" to WordPersonalityStat(word = "Salam hangat", usageCount = 5, lastUsedMillis = now),
-            "selamat pagi" to WordPersonalityStat(word = "Selamat pagi", usageCount = 3, lastUsedMillis = now - 1000L),
-            "selamat malam" to WordPersonalityStat(word = "Selamat malam", usageCount = 1, lastUsedMillis = now - 2000L)
-        )
 
         val result = DictionaryEngine.getSuggestions(
             currentWord = "sl",
             previousWord = "",
-            personalEntries = entries,
-            personality = personality,
-            nowMillis = now
+            personalEntries = entries
         )
-        // More than 1 shortcut match -> no forced auto-correct, top 3 ordered by personality score
+        // More than 1 shortcut match -> no forced auto-correct, top 3 ordered by updatedAtMillis terbaru
         assertNull(result.primaryAutoCorrect)
-        assertEquals(listOf("Salam hangat", "Selamat pagi", "Selamat malam"), result.suggestions)
+        assertEquals(listOf("Selamat malam", "Selamat siang", "Selamat pagi"), result.suggestions)
 
         // Spacebar in KeyboardController preserves typed "sl " when >1 personal entries share the shortcut
         var tf = TextFieldValue("")
@@ -602,7 +584,7 @@ class KeyboardEngineUnitTest {
         )
         controller.onCharacterTap("s", settings, entries)
         controller.onCharacterTap("l", settings, entries)
-        // Tanpa kebiasaan, urutan dari updatedAt terbaru: 3 teratas, tanpa auto-correct paksa
+        // Urutan dari updatedAt terbaru: 3 teratas, tanpa auto-correct paksa
         assertEquals(3, controller.suggestions.size)
         assertTrue(controller.suggestions.all { it in setOf("Selamat pagi", "Selamat siang", "Selamat malam", "Salam hangat") })
 
@@ -773,9 +755,7 @@ class KeyboardEngineUnitTest {
         val idleSuggestions = DictionaryEngine.getSuggestions(
             currentWord = "",
             previousWord = "",
-            personalEntries = entries,
-            personality = emptyMap(),
-            nowMillis = 1_000L
+            personalEntries = entries
         ).suggestions
         // Tidak sedang mengetik: saran kosong.
         assertTrue(idleSuggestions.isEmpty())
@@ -784,9 +764,7 @@ class KeyboardEngineUnitTest {
         val twoLetterSuggestions = DictionaryEngine.getSuggestions(
             currentWord = "Ka",
             previousWord = "",
-            personalEntries = entries,
-            personality = emptyMap(),
-            nowMillis = 1_000L
+            personalEntries = entries
         ).suggestions
         assertFalse(twoLetterSuggestions.contains("Kantor pusat"))
         assertFalse(twoLetterSuggestions.contains("Katalog promo"))
@@ -794,9 +772,7 @@ class KeyboardEngineUnitTest {
         val prefixSuggestions = DictionaryEngine.getSuggestions(
             currentWord = "Kanto",
             previousWord = "",
-            personalEntries = entries,
-            personality = emptyMap(),
-            nowMillis = 1_000L
+            personalEntries = entries
         ).suggestions
         assertEquals("Kantor pusat", prefixSuggestions[0])
     }
@@ -850,27 +826,22 @@ class KeyboardEngineUnitTest {
             PersonalDictionaryEntry(id = "pw_no_sc", word = "SandiTanpaPintasan", shortcut = "", folder = "pw", updatedAtMillis = 3L),
             PersonalDictionaryEntry(id = "cred1", word = "sk-live-secret-9988", shortcut = "apikey", folder = "kred", updatedAtMillis = 4L)
         )
-        val highUsage = mapOf(
-            "rahasiasandi!2026" to WordPersonalityStat("RahasiaSandi!2026", usageCount = 50, lastUsedMillis = 1000L),
-            "sk-live-secret-9988" to WordPersonalityStat("sk-live-secret-9988", usageCount = 50, lastUsedMillis = 1000L)
-        )
-
         // 1. Idle bar MUST NOT contain pw or kred entries
-        val idle = DictionaryEngine.getSuggestions("", "", entries, highUsage, 1000L).suggestions
+        val idle = DictionaryEngine.getSuggestions("", "", entries).suggestions
         assertTrue(idle.isEmpty())
 
         // 2. Typing prefix or exact text of password/credential MUST NOT surface them
-        assertTrue(DictionaryEngine.getSuggestions("Rah", "", entries, highUsage, 1000L).suggestions.isEmpty())
-        assertTrue(DictionaryEngine.getSuggestions("RahasiaSandi!2026", "", entries, highUsage, 1000L).suggestions.isEmpty())
-        assertTrue(DictionaryEngine.getSuggestions("Sandi", "", entries, highUsage, 1000L).suggestions.isEmpty())
-        assertTrue(DictionaryEngine.getSuggestions("sk-live", "", entries, highUsage, 1000L).suggestions.isEmpty())
+        assertTrue(DictionaryEngine.getSuggestions("Rah", "", entries).suggestions.isEmpty())
+        assertTrue(DictionaryEngine.getSuggestions("RahasiaSandi!2026", "", entries).suggestions.isEmpty())
+        assertTrue(DictionaryEngine.getSuggestions("Sandi", "", entries).suggestions.isEmpty())
+        assertTrue(DictionaryEngine.getSuggestions("sk-live", "", entries).suggestions.isEmpty())
 
         // 3. Typing their exact shortcut DOES surface them immediately
-        val pwMatch = DictionaryEngine.getSuggestions("pw1", "", entries, highUsage, 1000L)
+        val pwMatch = DictionaryEngine.getSuggestions("pw1", "", entries)
         assertEquals("RahasiaSandi!2026", pwMatch.primaryAutoCorrect)
         assertEquals(listOf("RahasiaSandi!2026"), pwMatch.suggestions)
 
-        val credMatch = DictionaryEngine.getSuggestions("apikey", "", entries, highUsage, 1000L)
+        val credMatch = DictionaryEngine.getSuggestions("apikey", "", entries)
         assertEquals("sk-live-secret-9988", credMatch.primaryAutoCorrect)
         assertEquals(listOf("sk-live-secret-9988"), credMatch.suggestions)
     }

@@ -1,7 +1,6 @@
 package runee.`fun`.keyboard.data
 
 import runee.`fun`.keyboard.model.PersonalDictionaryEntry
-import runee.`fun`.keyboard.model.WordPersonalityStat
 import java.util.Locale
 
 data class SuggestionResult(
@@ -100,50 +99,38 @@ object DictionaryEngine {
     fun isTrashEntry(entry: PersonalDictionaryEntry): Boolean =
         SettingsRepository.normalizeFolderPath(entry.folder) == SettingsRepository.FOLDER_SAMPAH
 
-    /** Kunci pemakaian entri di peta personalitas. Hanya ID, tanpa isi kredensial. */
-    fun entryUsageKey(entryId: String): String = "entry:${entryId.trim()}".lowercase(Locale.ROOT)
-
-    /** Urutan folder: paling sering dipakai dulu, lalu yang paling baru diubah. */
-    private fun rankByUsage(
-        entries: List<PersonalDictionaryEntry>,
-        personality: Map<String, WordPersonalityStat>,
-        nowMillis: Long
-    ): List<PersonalDictionaryEntry> {
-        if (personality.isEmpty()) return entries.sortedByDescending { it.updatedAtMillis }
-        return entries.sortedWith(
-            compareByDescending<PersonalDictionaryEntry> {
-                personalityScore(entryUsageKey(it.id), personality, nowMillis)
-            }.thenByDescending { it.updatedAtMillis }
-        )
-    }
+    /** Urutan folder: yang paling baru diubah dulu. */
+    private fun rankByRecency(entries: List<PersonalDictionaryEntry>): List<PersonalDictionaryEntry> =
+        entries.sortedByDescending { it.updatedAtMillis }
 
     /**
      * Akun A2F aktif yang cocok dengan [currentWord]. Bentuk kunci dan aturannya: lihat [accountMatches].
-     * "autgoogle" -> semua akun google; "autgooglea" -> akun google yang emailnya diawali a.
+     * "autgoogle" tidak cocok; "autgooglea" -> akun google yang emailnya diawali a.
      * Pintasan dihitung ulang dari isi entri, jadi kolom pintasan yang tersimpan tidak dipakai untuk mencocokkan.
-     * Urutan: paling sering dipakai, lalu yang paling baru diubah.
+     * Urutan: yang paling baru diubah.
      */
     fun findA2fEntries(
         currentWord: String,
-        personalEntries: List<PersonalDictionaryEntry>,
-        personality: Map<String, WordPersonalityStat> = emptyMap(),
-        nowMillis: Long = System.currentTimeMillis()
+        personalEntries: List<PersonalDictionaryEntry>
     ): List<PersonalDictionaryEntry> {
         val matches = accountMatches(
             currentWord.trim().lowercase(Locale.ROOT),
             SettingsRepository.FOLDER_A2F,
             personalEntries
         ) { entry -> entry.secretCipher.isNotBlank() }
-        return rankByUsage(matches, personality, nowMillis)
+        return rankByRecency(matches)
     }
 
     /**
      * Akun di [folder] (aut atau kred) yang cocok dengan [key] yang sudah huruf kecil. Kode folder = awalan pintasan.
      * - Awalan saja ("aut") tidak cocok dengan apa pun.
-     * - Awalan + label domain ("autgoogle") cocok dengan semua akun domain itu.
-     * - Awalan + label domain + satu huruf ("autgooglea") cocok dengan akun domain itu yang huruf pertama emailnya a.
-     *   Ini hanya dipakai kalau tidak ada domain yang labelnya persis sama dengan sisa kunci.
+     * - Aut: awalan + label domain + satu huruf ("autgooglea") cocok dengan akun domain itu yang huruf pertama emailnya a.
+     *   Awalan + label domain saja ("autgoogle") tidak cocok; tidak ada pintasan aut yang hanya domain.
+     * - Kred: awalan + label domain ("kredgithub") cocok dengan semua akun domain itu. Kred + huruf ("kredgithubb")
+     *   cocok dengan akun domain itu yang huruf pertama emailnya b. Huruf ini hanya dicari kalau tidak ada domain
+     *   yang labelnya persis sama dengan sisa kunci.
      * Label domain dicocokkan utuh: "autgoogle" tidak cocok dengan domain googleplay. Akun tanpa website tidak pernah cocok.
+     * Akun tanpa email tidak punya huruf, jadi tidak pernah cocok dengan kunci aut yang diakhiri huruf.
      * Entri yang dihapus atau di Sampah tidak ikut. [extraFilter] untuk syarat tambahan per entri.
      */
     private fun accountMatches(
@@ -163,8 +150,11 @@ object DictionaryEngine {
             val letter = SettingsRepository.accountLetterOf(SettingsRepository.accountEmailOf(folder, entry.word))
             accounts.add(AccountRef(entry, domain, letter))
         }
-        val byDomain = accounts.filter { it.domain == rest }
-        if (byDomain.isNotEmpty()) return byDomain.map { it.entry }
+        // Aut tidak punya pintasan yang hanya domain: kuncinya selalu domain + huruf email.
+        if (folder != SettingsRepository.FOLDER_A2F) {
+            val byDomain = accounts.filter { it.domain == rest }
+            if (byDomain.isNotEmpty()) return byDomain.map { it.entry }
+        }
         val domainPart = rest.dropLast(1)
         val letterPart = rest.last()
         return accounts.filter { it.domain == domainPart && it.letter == letterPart }.map { it.entry }
@@ -176,9 +166,7 @@ object DictionaryEngine {
      */
     fun findFolderEntryChoices(
         currentWord: String,
-        personalEntries: List<PersonalDictionaryEntry>,
-        personality: Map<String, WordPersonalityStat> = emptyMap(),
-        nowMillis: Long = System.currentTimeMillis()
+        personalEntries: List<PersonalDictionaryEntry>
     ): List<FolderChoice> {
         val nomor = SettingsRepository.FOLDER_NOMOR
         val key = currentWord.trim().lowercase(Locale.ROOT)
@@ -193,7 +181,7 @@ object DictionaryEngine {
                 SettingsRepository.normalizeFolderPath(entry.folder) == nomor &&
                 (lastDigits == null || entry.word.filter { it.isDigit() }.endsWith(lastDigits))
         }
-        return rankByUsage(matches, personality, nowMillis)
+        return rankByRecency(matches)
             .map { FolderChoice(it.id, it.word.trim()) }
             .distinctBy { it.word }
     }
@@ -204,17 +192,13 @@ object DictionaryEngine {
      */
     fun findFolderEntryWords(
         currentWord: String,
-        personalEntries: List<PersonalDictionaryEntry>,
-        personality: Map<String, WordPersonalityStat> = emptyMap(),
-        nowMillis: Long = System.currentTimeMillis()
-    ): List<String> = findFolderEntryChoices(currentWord, personalEntries, personality, nowMillis).map { it.word }
+        personalEntries: List<PersonalDictionaryEntry>
+    ): List<String> = findFolderEntryChoices(currentWord, personalEntries).map { it.word }
 
     /** Pasangan (ID entri, kata) untuk pintasan pw/kred. */
     fun findPagedShortcutChoices(
         currentWord: String,
-        personalEntries: List<PersonalDictionaryEntry>,
-        personality: Map<String, WordPersonalityStat> = emptyMap(),
-        nowMillis: Long = System.currentTimeMillis()
+        personalEntries: List<PersonalDictionaryEntry>
     ): List<FolderChoice> {
         val key = currentWord.trim().lowercase(Locale.ROOT)
         // "em" + huruf (mis. "ema") menyaring email; pintasan pribadi yang persis cocok tetap didahulukan.
@@ -227,7 +211,7 @@ object DictionaryEngine {
         }
         // Frasa: pintasan frasa + huruf pertama kata pertama (mis. frasaa). Tampil sebagai kata pertama, sisipan seluruh frasa.
         if (key.startsWith(SettingsRepository.FOLDER_FRASA) && key.length > SettingsRepository.FOLDER_FRASA.length) {
-            return frasaChoices(key, personalEntries, personality, nowMillis)
+            return frasaChoices(key, personalEntries)
         }
         // Kredensial: "kred" menampilkan semua; "kred" + domain (+ huruf email) menyaring. Lihat accountMatches.
         if (key.startsWith(KRED_TRIGGER)) {
@@ -239,7 +223,17 @@ object DictionaryEngine {
                 accountMatches(key, SettingsRepository.FOLDER_KREDENSIAL, personalEntries)
             }
             // Tampilan disensor; sisipan tetap kata sandi utuh.
-            return rankByUsage(matches, personality, nowMillis)
+            return rankByRecency(matches)
+                .map { FolderChoice(it.id, maskedKredWord(displayWord(it)), displayWord(it)) }
+                .filter { it.insertText.isNotEmpty() }
+        }
+        // "pw" sendiri: pintasan pribadi yang persis "pw" (folder apa pun) juga disensor, agar sandi tidak tampil utuh di bilah.
+        if (key == SettingsRepository.FOLDER_KATA_SANDI) {
+            val exact = personalEntries.filter { entry ->
+                !entry.deleted && !isA2fEntry(entry) && !isTrashEntry(entry) &&
+                    entry.shortcut.trim().equals(key, ignoreCase = true)
+            }
+            return rankByRecency(exact)
                 .map { FolderChoice(it.id, maskedKredWord(displayWord(it)), displayWord(it)) }
                 .filter { it.insertText.isNotEmpty() }
         }
@@ -250,7 +244,7 @@ object DictionaryEngine {
                     entry.shortcut.trim().equals(key, ignoreCase = true))
         }
         // Tampilan disensor seperti kredensial; sisipan tetap kata sandi utuh.
-        return rankByUsage(matches, personality, nowMillis)
+        return rankByRecency(matches)
             .map { FolderChoice(it.id, maskedKredWord(displayWord(it)), displayWord(it)) }
             .filter { it.insertText.isNotEmpty() }
     }
@@ -258,16 +252,14 @@ object DictionaryEngine {
     /** Frasa BIP39 yang pintasannya cocok. Frasa yang tidak bisa dibuka dilewati. */
     private fun frasaChoices(
         key: String,
-        personalEntries: List<PersonalDictionaryEntry>,
-        personality: Map<String, WordPersonalityStat>,
-        nowMillis: Long
+        personalEntries: List<PersonalDictionaryEntry>
     ): List<FolderChoice> {
         val matches = personalEntries.filter { entry ->
             !entry.deleted && SettingsRepository.normalizeFolderPath(entry.folder) == SettingsRepository.FOLDER_FRASA &&
                 (SettingsRepository.autoShortcut(SettingsRepository.FOLDER_FRASA, entry.word) == key ||
                     entry.shortcut.trim().equals(key, ignoreCase = true))
         }
-        return rankByUsage(matches, personality, nowMillis).mapNotNull { entry ->
+        return rankByRecency(matches).mapNotNull { entry ->
             val phrase = SettingsRepository.frasaPhraseOf(entry) ?: return@mapNotNull null
             FolderChoice(entry.id, displayWord(entry), phrase)
         }.filter { it.word.isNotEmpty() }
@@ -316,10 +308,8 @@ object DictionaryEngine {
     /** Hasil lengkap untuk pintasan pw/kred, terpisah dari tiga saran kata biasa. */
     fun findPagedShortcutWords(
         currentWord: String,
-        personalEntries: List<PersonalDictionaryEntry>,
-        personality: Map<String, WordPersonalityStat> = emptyMap(),
-        nowMillis: Long = System.currentTimeMillis()
-    ): List<String> = findPagedShortcutChoices(currentWord, personalEntries, personality, nowMillis).map { it.word }
+        personalEntries: List<PersonalDictionaryEntry>
+    ): List<String> = findPagedShortcutChoices(currentWord, personalEntries).map { it.word }
 
     private fun getOrBuildIndex(personalEntries: List<PersonalDictionaryEntry>): IndexedDictionary {
         val current = cachedIndex
@@ -404,31 +394,9 @@ object DictionaryEngine {
         return built
     }
 
-    fun personalityScore(
-        word: String,
-        personality: Map<String, WordPersonalityStat>,
-        nowMillis: Long = System.currentTimeMillis()
-    ): Double = personalityScoreForKey(word.trim().lowercase(Locale.ROOT), personality, nowMillis)
-
-    /** Sama seperti [personalityScore], tapi kunci sudah di-trim dan lowercase (tanpa alokasi ulang per kandidat). */
-    private fun personalityScoreForKey(
-        key: String,
-        personality: Map<String, WordPersonalityStat>,
-        nowMillis: Long
-    ): Double {
-        if (personality.isEmpty()) return 0.0
-        val stat = personality[key] ?: return 0.0
-        if (stat.usageCount <= 0) return 0.0
-        val ageDays = ((nowMillis - stat.lastUsedMillis).coerceAtLeast(0L)) / 86_400_000.0
-        val recencyBonus = 50.0 / (1.0 + ageDays)
-        return stat.usageCount.toDouble() * 100.0 + recencyBonus
-    }
-
     fun findShortcutMatches(
         currentWord: String,
-        personalEntries: List<PersonalDictionaryEntry>,
-        personality: Map<String, WordPersonalityStat> = emptyMap(),
-        nowMillis: Long = System.currentTimeMillis()
+        personalEntries: List<PersonalDictionaryEntry>
     ): List<String> {
         if (currentWord.isEmpty() || personalEntries.isEmpty()) return emptyList()
         if (currentWord.trim().lowercase(Locale.ROOT) == KRED_TRIGGER) {
@@ -438,30 +406,22 @@ object DictionaryEngine {
         val rawMatches = index.shortcutMap[currentWord.trim().lowercase(Locale.ROOT)] ?: return emptyList()
         if (rawMatches.size <= 1) return rawMatches.map { it.word }
         return rawMatches
-            .sortedWith(
-                compareByDescending<PersonalDictionaryEntry> {
-                    personalityScore(it.word, personality, nowMillis)
-                }.thenByDescending { it.updatedAtMillis }
-            )
+            .sortedByDescending { it.updatedAtMillis }
             .map { it.word }
     }
 
     fun findShortcutMatch(
         currentWord: String,
-        personalEntries: List<PersonalDictionaryEntry>,
-        personality: Map<String, WordPersonalityStat> = emptyMap(),
-        nowMillis: Long = System.currentTimeMillis()
+        personalEntries: List<PersonalDictionaryEntry>
     ): String? {
-        val matches = findShortcutMatches(currentWord, personalEntries, personality, nowMillis)
+        val matches = findShortcutMatches(currentWord, personalEntries)
         return if (matches.size == 1) matches.first() else null
     }
 
     fun getSuggestions(
         currentWord: String,
         previousWord: String,
-        personalEntries: List<PersonalDictionaryEntry>,
-        personality: Map<String, WordPersonalityStat> = emptyMap(),
-        nowMillis: Long = System.currentTimeMillis()
+        personalEntries: List<PersonalDictionaryEntry>
     ): SuggestionResult {
         val index = getOrBuildIndex(personalEntries)
         val boundedWord = if (currentWord.length > 30) currentWord.takeLast(30) else currentWord
@@ -471,7 +431,7 @@ object DictionaryEngine {
         }
 
         val lowerWord = boundedWord.lowercase(Locale.ROOT)
-        val shortcutMatches = findShortcutMatches(boundedWord, personalEntries, personality, nowMillis)
+        val shortcutMatches = findShortcutMatches(boundedWord, personalEntries)
         val primaryShortcut = if (shortcutMatches.size == 1) shortcutMatches.first() else null
         // Kamus pribadi baru menyarankan kata setelah MIN_PREFIX_SUGGEST_LEN karakter (pintasan tetap berlaku dari huruf pertama).
         val prefixSuggestAllowed = boundedWord.length >= MIN_PREFIX_SUGGEST_LEN
@@ -515,13 +475,12 @@ object DictionaryEngine {
 
         if (exactPersonalExists) {
             seenPoolLower.add(lowerWord)
-            val baseScore = personalityScoreForKey(lowerWord, personality, nowMillis)
             val shortcutBonus = if (index.shortcutOwnedLowerWords.contains(lowerWord)) {
                 SHORTCUT_PERSONALIZATION_BONUS
             } else {
                 0.0
             }
-            rankedPool.add(boundedWord to (baseScore + shortcutBonus + 5.0))
+            rankedPool.add(boundedWord to (shortcutBonus + 5.0))
         }
 
         val personalBucket = if (prefixSuggestAllowed) index.wordsByPrefix[lookupPrefix] else null
@@ -529,7 +488,6 @@ object DictionaryEngine {
             for ((lowerDict, rawDict) in personalBucket) {
                 if (lowerDict != lowerWord && lowerDict.startsWith(lowerWord) && seenPoolLower.add(lowerDict)) {
                     val styled = applyCase(rawDict)
-                    val score = personalityScoreForKey(lowerDict, personality, nowMillis)
                     val shortcutBonus = if (index.shortcutOwnedLowerWords.contains(lowerDict)) {
                         SHORTCUT_PERSONALIZATION_BONUS
                     } else {
@@ -537,7 +495,7 @@ object DictionaryEngine {
                     }
                     // Kata yang panjangnya paling dekat dengan ketikan lebih dulu (mis. "ter" -> "terima" sebelum "terima kasih").
                     val closeness = 3.0 / (1.0 + (lowerDict.length - lowerWord.length).coerceAtLeast(0))
-                    rankedPool.add(styled to (score + shortcutBonus + 2.0 + closeness))
+                    rankedPool.add(styled to (shortcutBonus + 2.0 + closeness))
                 }
             }
         }

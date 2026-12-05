@@ -933,7 +933,7 @@ class SettingsRepository(
         return normalizedEntries to normalizedFolders
     }
 
-    /** Hapus data kebiasaan lama (JSON personality di DataStore). Kata yang sering diketik kini di SQLite. */
+    /** Hapus sisa data kebiasaan kata lama (JSON personality di DataStore). Fitur ini sudah dihapus; ini pembersihan satu kali. */
     suspend fun dropLegacyPersonality() {
         runCatching {
             dataStore.edit { prefs -> prefs.remove(Keys.PERSONALITY_JSON) }

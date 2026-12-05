@@ -109,11 +109,9 @@ class KeyboardImeService : InputMethodService() {
         clipboardManager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboardManager?.addPrimaryClipChangedListener(clipListener)
 
-        val entryUsage = runee.`fun`.keyboard.data.EntryUsageStore.get(applicationContext)
-        controller = KeyboardController(target = target).apply {
-            entryUsageReader = { id -> entryUsage.usesOf(id) }
-            onA2fEntryUsed = { id -> entryUsage.record(id) }
-        }
+        controller = KeyboardController(target = target)
+        // Penghitung tap A2F yang dulu di SQLite sudah dihapus: buang file database lamanya sekali.
+        serviceScope.launch(Dispatchers.IO) { applicationContext.deleteDatabase("keyboard_entry_usage.db") }
         serviceScope.launch {
             settingsRepository.dropLegacyPersonality()
         }

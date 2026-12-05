@@ -80,14 +80,6 @@ data class ClipboardItem(
 }
 
 @Immutable
-@JsonClass(generateAdapter = true)
-data class WordPersonalityStat(
-    val word: String = "",
-    val usageCount: Int = 1,
-    val lastUsedMillis: Long = 0L
-)
-
-@Immutable
 data class SyncLocalState(
     val lastSyncedAtMillis: Long = 0L,
     val lastSyncMessage: String = "",

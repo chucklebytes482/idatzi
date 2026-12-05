@@ -303,12 +303,6 @@ class KeyboardController(
     var dismissedClipboardSignature by mutableStateOf<String?>(null)
         private set
 
-    /** Jumlah tap per entri A2F (dari SQLite). Dipakai untuk mengurutkan kolom A2F. */
-    var entryUsageReader: ((String) -> Int)? = null
-
-    /** Dipanggil saat kolom A2F diketuk. Penyimpanan diatur pemanggil. */
-    var onA2fEntryUsed: ((String) -> Unit)? = null
-
     /** Teks tampil di bilah folder -> teks yang disisipkan (frasa: seluruh frasa). Kosong jika tidak ada folder aktif. */
     private var folderChoiceByWord: Map<String, FolderChoice> = emptyMap()
 
@@ -725,7 +719,7 @@ class KeyboardController(
 
     /**
      * Tap kolom A2F. Hanya kode 6 digit yang ditempel (tanpa email). Kode dihitung ulang dari seed saat ini.
-     * Kode tidak dicatat; yang dicatat hanya jumlah tap entri akun untuk urutan kolom.
+     * Kode tidak dicatat dan tidak ada penghitung tap.
      */
     fun onA2fChipTap(
         chip: A2fChip,
@@ -735,7 +729,6 @@ class KeyboardController(
             ?.let { SecretVault.decryptOrNull(it.secretCipher) } ?: return
         val code = TotpGenerator.currentCodeFromBase32(seed) ?: return
         replaceCurrentWordForSuggestion(code)
-        onA2fEntryUsed?.invoke(chip.entryId)
         clearSelectedPreview()
         localContextValid = true
         clearLocalWordBuffer()
@@ -984,10 +977,9 @@ class KeyboardController(
             return
         }
         clearA2f()
-        val now = System.currentTimeMillis()
-        val shortcutChoices = DictionaryEngine.findPagedShortcutChoices(currentWord, personalEntries, nowMillis = now)
+        val shortcutChoices = DictionaryEngine.findPagedShortcutChoices(currentWord, personalEntries)
         val folderChoices = if (shortcutChoices.isNotEmpty() || isPasswordField) shortcutChoices
-        else DictionaryEngine.findFolderEntryChoices(currentWord, personalEntries, nowMillis = now)
+        else DictionaryEngine.findFolderEntryChoices(currentWord, personalEntries)
             .ifEmpty { DictionaryEngine.findEmailPrefixChoices(currentWord, personalEntries) }
         if (folderChoices.isNotEmpty()) {
             // Salinan sama (pw, kred, num) digabung; frasa dengan kata pertama sama tetap tampil, labelnya diberi (n).
@@ -1005,8 +997,7 @@ class KeyboardController(
         val result = DictionaryEngine.getSuggestions(
             currentWord = currentWord,
             previousWord = "",
-            personalEntries = personalEntries,
-            nowMillis = now
+            personalEntries = personalEntries
         )
         if (suggestions != result.suggestions) {
             suggestions = result.suggestions
@@ -1036,12 +1027,8 @@ class KeyboardController(
         personalEntries: List<PersonalDictionaryEntry>
     ): List<A2fChip> {
         val chips = ArrayList<A2fChip>()
-        val usage = entryUsageReader
-        // Paling sering diketuk dulu, lalu yang paling baru diubah.
-        val ordered = DictionaryEngine.findA2fEntries(currentWord, personalEntries).sortedWith(
-            compareByDescending<PersonalDictionaryEntry> { usage?.invoke(it.id) ?: 0 }
-                .thenByDescending { it.updatedAtMillis }
-        )
+        // Yang paling baru diubah dulu (diurutkan DictionaryEngine.findA2fEntries).
+        val ordered = DictionaryEngine.findA2fEntries(currentWord, personalEntries)
         val window = System.currentTimeMillis() / 1000L / TotpGenerator.PERIOD_SECONDS
         if (window != a2fCodeWindow) {
             // Periode baru: kode lama tidak berlaku lagi. Buang semua, termasuk entri yang sudah dihapus.
