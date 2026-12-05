@@ -352,7 +352,7 @@ class KeyboardImeService : InputMethodService() {
             outInsets.touchableRegion.set(floatingBoundsRect)
         } else {
             val metrics = resources.displayMetrics
-            val floatingW = (minOf(metrics.widthPixels, metrics.heightPixels) * 0.70f).toInt()
+            val floatingW = KeyboardLayoutMetrics.floatingWidthPx(metrics.widthPixels, metrics.heightPixels).toInt()
             val left = ((decorWidth - floatingW) / 2).coerceAtLeast(0)
             val fallbackTop = (decorHeight / 2).coerceAtLeast(0)
             outInsets.touchableRegion.set(left, fallbackTop, (left + floatingW).coerceAtMost(decorWidth), decorHeight)

@@ -24,4 +24,14 @@ internal object KeyboardLayoutMetrics {
     /** Tinggi total keyboard: bar atas ditambah badan grid. */
     fun totalHeightDp(keyHeightDp: Float): Float =
         TOP_BAR_HEIGHT_DP + gridBodyHeightDp(keyHeightDp)
+
+    /** Lebar kartu mengambang sebagai bagian dari lebar potret layar. */
+    const val FLOATING_WIDTH_FRACTION = 0.70f
+
+    /**
+     * Lebar kartu mengambang dalam px. Lebar potret = sisi pendek layar, jadi nilainya
+     * sama di orientasi potret maupun landscape.
+     */
+    fun floatingWidthPx(displayWidthPx: Int, displayHeightPx: Int): Float =
+        minOf(displayWidthPx, displayHeightPx) * FLOATING_WIDTH_FRACTION
 }

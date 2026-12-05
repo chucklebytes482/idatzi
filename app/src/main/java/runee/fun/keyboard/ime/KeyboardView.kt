@@ -898,8 +898,9 @@ fun KeyboardView(
         // Mode Mengambang: lebar tetap 70% dari lebar vertikal (portrait) Android, tidak dapat diubah ukuran,
         // posisi dapat digeser bebas dan diingat dari terakhir kali.
         val metrics = context.resources.displayMetrics
-        val portraitWidthPx = minOf(metrics.widthPixels, metrics.heightPixels).toFloat()
-        val rawFloatingWidthDp = with(density) { (portraitWidthPx * 0.70f).toDp() }
+        val rawFloatingWidthDp = with(density) {
+            KeyboardLayoutMetrics.floatingWidthPx(metrics.widthPixels, metrics.heightPixels).toDp()
+        }
         val overlayRootModifier = if (isImeFloatingOverlay) {
             val fullScreenHeightDp = with(density) { metrics.heightPixels.toDp() }
             modifier
