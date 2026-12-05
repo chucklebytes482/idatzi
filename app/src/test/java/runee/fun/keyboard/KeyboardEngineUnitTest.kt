@@ -969,13 +969,13 @@ class KeyboardEngineUnitTest {
 
     @Test
     fun suggestionChipLines_overTwentyCharsShowsTenFivePlusEllipsis() {
-        // 21 karakter: 10 karakter di baris 1, 5 karakter + "…" di baris 2.
-        assertEquals(listOf("abcdefghij", "klmno…"), suggestionChipLines("abcdefghijklmnopqrstu"))
-        // 30 dan 31 karakter: aturan sama, tidak ada yang dibuang selain ekor setelah 15 karakter.
-        assertEquals(listOf("abcdefghij", "klmno…"), suggestionChipLines("abcdefghijklmnopqrstuvwxyzABCD"))
-        assertEquals(listOf("abcdefghij", "klmno…"), suggestionChipLines("abcdefghijklmnopqrstuvwxyzABCDE"))
+        // 21 karakter: 10 karakter awal di baris 1, "…" + 5 karakter terakhir di baris 2.
+        assertEquals(listOf("abcdefghij", "…qrstu"), suggestionChipLines("abcdefghijklmnopqrstu"))
+        // 30 dan 31 karakter: aturan sama, 5 karakter terakhir selalu di baris 2.
+        assertEquals(listOf("abcdefghij", "…zABCD"), suggestionChipLines("abcdefghijklmnopqrstuvwxyzABCD"))
+        assertEquals(listOf("abcdefghij", "…ABCDE"), suggestionChipLines("abcdefghijklmnopqrstuvwxyzABCDE"))
         assertEquals(
-            listOf("v20.kurama", "nime.…"),
+            listOf("v20.kurama", "…dated"),
             suggestionChipLines("v20.kuramanime.ing/quick/ongoing?order_by=updated")
         )
     }
@@ -985,7 +985,7 @@ class KeyboardEngineUnitTest {
         // Emoji adalah dua unit UTF-16; 21 emoji harus tetap utuh per emoji.
         val emoji = "\uD83D\uDE00"
         val text = emoji.repeat(21)
-        assertEquals(listOf(emoji.repeat(10), emoji.repeat(5) + "…"), suggestionChipLines(text))
+        assertEquals(listOf(emoji.repeat(10), "…" + emoji.repeat(5)), suggestionChipLines(text))
         assertEquals(listOf(emoji.repeat(15), emoji.repeat(3)), suggestionChipLines(emoji.repeat(18)))
     }
 }

@@ -21,7 +21,7 @@ Keyboard is a light, fast Android keyboard. It has a Ctrl key on the bottom row,
 - Eight main folders always appear at the top: pw, kred, aut, frasa, num, prib, bc, and tras. Main folders cannot be renamed or deleted.
 - Deleting an entry moves it to tras. You can restore it from there. Entries in tras are deleted automatically 7 days after they arrive.
 - Word suggestions appear after you type at least 3 characters.
-- Suggestions up to 15 characters show on one line. Suggestions longer than 20 characters show 10 characters on the first line, then 5 characters and … on the second line. The inserted text is always complete.
+- Suggestions up to 15 characters show on one line. Suggestions longer than 20 characters show the first 10 characters on the first line, then … and the last 5 characters on the second line. The inserted text is always complete.
 
 **Shortcuts** are short typed prefixes that bring up an entry in the suggestion bar:
 

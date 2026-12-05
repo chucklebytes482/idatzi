@@ -1457,7 +1457,7 @@ private fun SuggestionChipsRow(
 
 /** Jumlah karakter maksimal per baris pada kolom saran (sampai batas [SUGGESTION_LABEL_LONG_THRESHOLD]). */
 internal const val SUGGESTION_LABEL_EDGE_CHARS = 15
-/** Di atas jumlah karakter ini, label dipotong: baris 1 = [SUGGESTION_LABEL_LONG_HEAD] karakter, baris 2 = [SUGGESTION_LABEL_LONG_TAIL] karakter + "…". */
+/** Di atas jumlah karakter ini, label dipotong: baris 1 = [SUGGESTION_LABEL_LONG_HEAD] karakter awal, baris 2 = "…" + [SUGGESTION_LABEL_LONG_TAIL] karakter terakhir. */
 internal const val SUGGESTION_LABEL_LONG_THRESHOLD = 20
 internal const val SUGGESTION_LABEL_LONG_HEAD = 10
 internal const val SUGGESTION_LABEL_LONG_TAIL = 5
@@ -1466,7 +1466,7 @@ internal const val SUGGESTION_LABEL_LONG_TAIL = 5
  * Baris teks kolom saran.
  * - Hingga 15 karakter: satu baris.
  * - 16 sampai 20 karakter: dua baris, dipisah di karakter ke-15 (tidak ada yang terpotong).
- * - Lebih dari 20 karakter: baris 1 = 10 karakter awal, baris 2 = 5 karakter berikutnya + "…".
+ * - Lebih dari 20 karakter: baris 1 = 10 karakter awal, baris 2 = "…" lalu 5 karakter terakhir.
  * Panjang dihitung per code point agar emoji dan karakter pengganti tidak terbelah.
  * Hanya tampilan: pintasan tap dan teks sisipan tetap teks penuh.
  */
@@ -1477,8 +1477,16 @@ internal fun suggestionChipLines(text: String): List<String> {
         return listOf(text.takeCodePoints(SUGGESTION_LABEL_EDGE_CHARS), text.dropCodePoints(SUGGESTION_LABEL_EDGE_CHARS))
     }
     val head = text.takeCodePoints(SUGGESTION_LABEL_LONG_HEAD)
-    val tail = text.dropCodePoints(SUGGESTION_LABEL_LONG_HEAD).takeCodePoints(SUGGESTION_LABEL_LONG_TAIL)
-    return listOf(head, tail + "…")
+    val last = text.takeLastCodePoints(SUGGESTION_LABEL_LONG_TAIL)
+    return listOf(head, "…" + last)
+}
+
+/** [n] code point terakhir. Aman untuk pasangan surrogate. */
+internal fun String.takeLastCodePoints(n: Int): String {
+    if (n <= 0) return ""
+    val count = codePointCount(0, length)
+    if (n >= count) return this
+    return substring(offsetByCodePoints(length, -n))
 }
 
 /** [n] code point pertama. Aman untuk pasangan surrogate. */

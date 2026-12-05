@@ -1,19 +1,7 @@
 name: Build & Publish Keyboard Release
 
 on:
-  push:
-    branches:
-      - main
-      - master
-    paths:
-      - 'app/**'
-      - 'gradle/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'gradle.properties'
-      - 'scripts/**'
-      - '.env.example'
-      - '.github/workflows/release.yml'
+  # Tanpa trigger push: rilis hanya setelah pemilik menyetujui (06-otomatisasi.md §1.6).
   workflow_dispatch:
 
 permissions:

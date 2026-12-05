@@ -21,7 +21,7 @@ Keyboard adalah keyboard Android yang ringan dan cepat. Ada tombol Ctrl di baris
 - Ada delapan folder utama yang selalu tampil di urutan atas: pw, kred, aut, frasa, num, prib, bc, dan tras. Folder utama tidak bisa diganti nama atau dihapus.
 - Menghapus entri berarti memindahkannya ke tras. Entri di tras bisa dipulihkan. Entri di tras dihapus otomatis 7 hari setelah masuk ke sana.
 - Saran kata muncul setelah Anda mengetik minimal 3 karakter.
-- Saran hingga 15 karakter tampil satu baris. Saran lebih dari 20 karakter tampil dengan 10 karakter di baris pertama, lalu 5 karakter dan … di baris kedua. Teks yang disisipkan tetap utuh.
+- Saran hingga 15 karakter tampil satu baris. Saran lebih dari 20 karakter tampil dengan 10 karakter pertama di baris pertama, lalu … dan 5 karakter terakhir di baris kedua. Teks yang disisipkan tetap utuh.
 
 **Pintasan** adalah ketikan singkat yang memunculkan entri di bilah saran:
 
