@@ -43,12 +43,20 @@ object DictionaryEngine {
     private val EMAIL_LINE_REGEX = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
     private const val SHORTCUT_PERSONALIZATION_BONUS = 25.0
 
+    /** Folder yang sisipannya seluruh isi entri (termasuk baris baru), bukan hanya kolom pertama. */
+    private val FULL_TEXT_INSERT_FOLDERS = setOf(
+        SettingsRepository.FOLDER_PRIBADI,
+        SettingsRepository.FOLDER_BALASAN_CEPAT
+    )
+
     private class IndexedDictionary(
         val sourceIdentity: List<PersonalDictionaryEntry>,
         val isUnmodifiableSnapshot: Boolean,
         val sourceSnapshot: List<PersonalDictionaryEntry>,
         val shortcutMap: Map<String, List<PersonalDictionaryEntry>>,
         val wordsByPrefix: Map<String, List<Pair<String, String>>>,
+        /** Label huruf kecil -> teks sisipan utuh, hanya untuk entri yang isinya lebih dari labelnya. */
+        val fullTextByLowerLabel: Map<String, String>,
         val wordLowerSet: Set<String>,
         val shortcutOwnedLowerWords: Set<String>
     )
@@ -507,8 +515,8 @@ object DictionaryEngine {
             for ((lowerDict, rawDict) in personalBucket) {
                 if (lowerDict != lowerWord && lowerDict.startsWith(lowerWord) && seenPoolLower.add(lowerDict)) {
                     val styled = applyCase(rawDict)
-                    val fullText = index.fullTextByLowerLabel[lowerDict]
-                    val insert = if (fullText != null) applyCase(fullText) else styled
+                    val fullText: String? = index.fullTextByLowerLabel[lowerDict]
+                    val insert: String = if (fullText != null) applyCase(fullText) else styled
                     val shortcutBonus = if (index.shortcutOwnedLowerWords.contains(lowerDict)) {
                         SHORTCUT_PERSONALIZATION_BONUS
                     } else {

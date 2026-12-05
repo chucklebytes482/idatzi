@@ -306,6 +306,9 @@ class KeyboardController(
     /** Teks tampil di bilah folder -> teks yang disisipkan (frasa: seluruh frasa). Kosong jika tidak ada folder aktif. */
     private var folderChoiceByWord: Map<String, FolderChoice> = emptyMap()
 
+    /** Label saran -> teks sisipan utuh (entri multi-baris). Kosong jika tidak ada entri seperti itu. */
+    private var suggestionInsertByLabel: Map<String, String> = emptyMap()
+
     fun dismissClipboardItem(clipboardId: String) {
         dismissedClipboardId = clipboardId
     }
