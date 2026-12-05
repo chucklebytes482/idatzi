@@ -1455,21 +1455,46 @@ private fun SuggestionChipsRow(
     }
 }
 
-/** Jumlah karakter maksimal per baris pada kolom saran. */
+/** Jumlah karakter maksimal per baris pada kolom saran (sampai batas [SUGGESTION_LABEL_LONG_THRESHOLD]). */
 internal const val SUGGESTION_LABEL_EDGE_CHARS = 15
+/** Di atas jumlah karakter ini, label dipotong: baris 1 = [SUGGESTION_LABEL_LONG_HEAD] karakter, baris 2 = [SUGGESTION_LABEL_LONG_TAIL] karakter + "…". */
+internal const val SUGGESTION_LABEL_LONG_THRESHOLD = 20
+internal const val SUGGESTION_LABEL_LONG_HEAD = 10
+internal const val SUGGESTION_LABEL_LONG_TAIL = 5
 
 /**
- * Baris teks kolom saran, maksimal [SUGGESTION_LABEL_EDGE_CHARS] karakter per baris.
+ * Baris teks kolom saran.
  * - Hingga 15 karakter: satu baris.
- * - 16 sampai 30 karakter: dua baris, dipisah di karakter ke-15 (tidak ada yang terpotong).
- * - Lebih dari 30: baris atas = 14 karakter awal + "…", baris bawah = 15 karakter akhir.
+ * - 16 sampai 20 karakter: dua baris, dipisah di karakter ke-15 (tidak ada yang terpotong).
+ * - Lebih dari 20 karakter: baris 1 = 10 karakter awal, baris 2 = 5 karakter berikutnya + "…".
+ * Panjang dihitung per code point agar emoji dan karakter pengganti tidak terbelah.
  * Hanya tampilan: pintasan tap dan teks sisipan tetap teks penuh.
  */
 internal fun suggestionChipLines(text: String): List<String> {
-    val edge = SUGGESTION_LABEL_EDGE_CHARS
-    if (text.length <= edge) return listOf(text)
-    if (text.length <= edge * 2) return listOf(text.take(edge), text.drop(edge))
-    return listOf(text.take(edge - 1) + "…", text.takeLast(edge))
+    val length = text.codePointCount(0, text.length)
+    if (length <= SUGGESTION_LABEL_EDGE_CHARS) return listOf(text)
+    if (length <= SUGGESTION_LABEL_LONG_THRESHOLD) {
+        return listOf(text.takeCodePoints(SUGGESTION_LABEL_EDGE_CHARS), text.dropCodePoints(SUGGESTION_LABEL_EDGE_CHARS))
+    }
+    val head = text.takeCodePoints(SUGGESTION_LABEL_LONG_HEAD)
+    val tail = text.dropCodePoints(SUGGESTION_LABEL_LONG_HEAD).takeCodePoints(SUGGESTION_LABEL_LONG_TAIL)
+    return listOf(head, tail + "…")
+}
+
+/** [n] code point pertama. Aman untuk pasangan surrogate. */
+internal fun String.takeCodePoints(n: Int): String {
+    if (n <= 0) return ""
+    val count = codePointCount(0, length)
+    if (n >= count) return this
+    return substring(0, offsetByCodePoints(0, n))
+}
+
+/** Sisa string setelah [n] code point pertama. Aman untuk pasangan surrogate. */
+internal fun String.dropCodePoints(n: Int): String {
+    if (n <= 0) return this
+    val count = codePointCount(0, length)
+    if (n >= count) return ""
+    return substring(offsetByCodePoints(0, n))
 }
 
 /** Teks kolom saran dirapatkan: spasi font atas dan bawah dibuang agar huruf dekat tepi chip. */

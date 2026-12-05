@@ -59,7 +59,6 @@ import runee.`fun`.keyboard.ui.screens.DictionaryScreen
 import runee.`fun`.keyboard.ui.screens.SettingsScreen
 import runee.`fun`.keyboard.ui.theme.KeyboardTheme
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.runBlocking
 
 const val ROUTE_SETTINGS = "settings"
 const val ROUTE_DICTIONARY = "dictionary"
@@ -80,14 +79,6 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
-    }
-
-    override fun onDestroy() {
-        if (isFinishing) {
-            // Riwayat papan klip hanya di memori; bersihkan saat aplikasi ditutup.
-            runBlocking { SettingsRepository(applicationContext).clearAllClipboard() }
-        }
-        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {

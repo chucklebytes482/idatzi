@@ -61,7 +61,7 @@ class KeyboardEngineUnitTest {
         )
         assertTrue(defaultEmptyResult.suggestions.isEmpty())
 
-        // Saran kata dari kamus pribadi baru muncul dari 5 huruf.
+        // Saran kata dari kamus pribadi baru muncul dari 3 huruf.
         val twoLetterResult = DictionaryEngine.getSuggestions(
             currentWord = "Ha",
             previousWord = "",
@@ -481,8 +481,8 @@ class KeyboardEngineUnitTest {
         assertTrue(DictionaryEngine.getSuggestions("Kanto", "", personal).suggestions.contains("Kantor Pusat"))
         assertTrue(DictionaryEngine.getSuggestions("kanto", "", personal).suggestions.contains("Kantor Pusat"))
         // Built-in words like "informasi" / "schedule" and unknown tokens "xzq" must NOT appear
-        // Di bawah 5 huruf belum ada saran kata dari kamus pribadi
-        assertFalse(DictionaryEngine.getSuggestions("Kan", "", personal).suggestions.contains("Kantor Pusat"))
+        // Di bawah 3 huruf belum ada saran kata dari kamus pribadi
+        assertTrue(DictionaryEngine.getSuggestions("Kan", "", personal).suggestions.contains("Kantor Pusat"))
         assertTrue(DictionaryEngine.getSuggestions("info", "", personal).suggestions.isEmpty())
         assertTrue(DictionaryEngine.getSuggestions("sche", "", personal).suggestions.isEmpty())
         assertTrue(DictionaryEngine.getSuggestions("xzq", "", personal).suggestions.isEmpty())
@@ -760,7 +760,7 @@ class KeyboardEngineUnitTest {
         // Tidak sedang mengetik: saran kosong.
         assertTrue(idleSuggestions.isEmpty())
 
-        // Dua huruf belum memunculkan saran kata dari kamus pribadi (minimal 5 huruf).
+        // Dua huruf belum memunculkan saran kata dari kamus pribadi (minimal 3 huruf).
         val twoLetterSuggestions = DictionaryEngine.getSuggestions(
             currentWord = "Ka",
             previousWord = "",
@@ -954,21 +954,38 @@ class KeyboardEngineUnitTest {
     }
 
     @Test
-    fun suggestionChipLines_maxFifteenCharsPerLine() {
-        // Sampai 15 karakter: satu baris.
+    fun suggestionChipLines_oneLineUpToFifteenChars() {
+        assertEquals(listOf(""), suggestionChipLines(""))
+        assertEquals(listOf("abc"), suggestionChipLines("abc"))
         assertEquals(listOf("kuramanime"), suggestionChipLines("kuramanime"))
         assertEquals(listOf("123456789012345"), suggestionChipLines("123456789012345"))
-        // 16 sampai 30 karakter: dua baris, tanpa terpotong.
+    }
+
+    @Test
+    fun suggestionChipLines_sixteenToTwentyCharsSplitAtFifteen() {
+        assertEquals(listOf("123456789012345", "6"), suggestionChipLines("1234567890123456"))
         assertEquals(listOf("123456789012345", "67890"), suggestionChipLines("12345678901234567890"))
-        assertEquals(listOf("abcdefghijklmno", "pqrs"), suggestionChipLines("abcdefghijklmnopqrs"))
+    }
+
+    @Test
+    fun suggestionChipLines_overTwentyCharsShowsTenFivePlusEllipsis() {
+        // 21 karakter: 10 karakter di baris 1, 5 karakter + "…" di baris 2.
+        assertEquals(listOf("abcdefghij", "klmno…"), suggestionChipLines("abcdefghijklmnopqrstu"))
+        // 30 dan 31 karakter: aturan sama, tidak ada yang dibuang selain ekor setelah 15 karakter.
+        assertEquals(listOf("abcdefghij", "klmno…"), suggestionChipLines("abcdefghijklmnopqrstuvwxyzABCD"))
+        assertEquals(listOf("abcdefghij", "klmno…"), suggestionChipLines("abcdefghijklmnopqrstuvwxyzABCDE"))
         assertEquals(
-            listOf("abcdefghijklmno", "pqrstuvwxyzABCD"),
-            suggestionChipLines("abcdefghijklmnopqrstuvwxyzABCD")
-        )
-        // Lebih dari 30: 14 karakter awal + "…" di baris atas, 15 karakter akhir di baris bawah.
-        assertEquals(
-            listOf("v20.kuramanime…", "rder_by=updated"),
+            listOf("v20.kurama", "nime.…"),
             suggestionChipLines("v20.kuramanime.ing/quick/ongoing?order_by=updated")
         )
+    }
+
+    @Test
+    fun suggestionChipLines_doesNotSplitSurrogatePairs() {
+        // Emoji adalah dua unit UTF-16; 21 emoji harus tetap utuh per emoji.
+        val emoji = "\uD83D\uDE00"
+        val text = emoji.repeat(21)
+        assertEquals(listOf(emoji.repeat(10), emoji.repeat(5) + "…"), suggestionChipLines(text))
+        assertEquals(listOf(emoji.repeat(15), emoji.repeat(3)), suggestionChipLines(emoji.repeat(18)))
     }
 }

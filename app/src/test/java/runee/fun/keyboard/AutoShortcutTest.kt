@@ -76,12 +76,12 @@ class AutoShortcutTest {
     }
 
     @Test
-    fun suggestionsNeedFiveCharsBeforePrefixMatch() {
+    fun suggestionsNeedThreeCharsBeforePrefixMatch() {
         val pribadi = PersonalDictionaryEntry(id = "w1", word = "selamat", shortcut = "",
             folder = SettingsRepository.FOLDER_PRIBADI)
         assertTrue(DictionaryEngine.getSuggestions("se", "", listOf(pribadi)).suggestions.isEmpty())
-        assertTrue(DictionaryEngine.getSuggestions("sela", "", listOf(pribadi)).suggestions.isEmpty())
-        assertTrue(DictionaryEngine.getSuggestions("selam", "", listOf(pribadi)).suggestions.contains("selamat"))
+        assertTrue(DictionaryEngine.getSuggestions("sel", "", listOf(pribadi)).suggestions.contains("selamat"))
+        assertTrue(DictionaryEngine.getSuggestions("sela", "", listOf(pribadi)).suggestions.contains("selamat"))
     }
 
     @Test
@@ -131,19 +131,20 @@ class AutoShortcutTest {
         DictionaryEngine.getSuggestions(word, "", entries.toList()).suggestions
 
     @Test
-    fun emailAndWebsiteFromAutAppearAsSuggestionsAfterFiveChars() {
+    fun emailAndWebsiteFromAutAppearAsSuggestionsAfterThreeChars() {
         val aut = PersonalDictionaryEntry(id = "a1", word = "budi@gmail.com\ngoogle.com", shortcut = "autgoogleb",
             folder = SettingsRepository.FOLDER_A2F, secretCipher = "x")
         assertTrue(suggest("googl", aut).contains("google.com"))
         assertTrue(suggest("budi@", aut).contains("budi@gmail.com"))
-        assertTrue(suggest("goog", aut).isEmpty())
+        assertTrue(suggest("go", aut).isEmpty())
+        assertTrue(suggest("goo", aut).contains("google.com"))
     }
 
     @Test
     fun websiteFromKredAppearsButPasswordDoesNot() {
         val kred = PersonalDictionaryEntry(id = "k1", word = "rahasia123\ngithub.com", shortcut = "kredgithub",
             folder = SettingsRepository.FOLDER_KREDENSIAL)
-        // Saran mulai dari MIN_PREFIX_SUGGEST_LEN (5) karakter.
+        // Saran mulai dari MIN_PREFIX_SUGGEST_LEN (3) karakter.
         assertTrue(suggest("githu", kred).contains("github.com"))
         assertTrue(suggest("rahas", kred).isEmpty())
     }

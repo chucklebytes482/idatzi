@@ -28,7 +28,7 @@ object DictionaryEngine {
 
     private const val MAX_INDEX_PREFIX_LEN = 16
     /** Saran kata dari kamus pribadi dan saran email baru muncul setelah sekian karakter diketik. */
-    const val MIN_PREFIX_SUGGEST_LEN = 5
+    const val MIN_PREFIX_SUGGEST_LEN = 3
     /** Jumlah karakter awal kata sandi kredensial yang ditampilkan; sisanya disensor dengan "…". */
     const val KRED_VISIBLE_CHARS = 5
 

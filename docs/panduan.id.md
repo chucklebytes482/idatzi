@@ -21,20 +21,20 @@ Keyboard adalah keyboard Android yang ringan dan cepat. Ada tombol Ctrl di baris
 - Ada delapan folder utama yang selalu tampil di urutan atas: pw, kred, aut, frasa, num, prib, bc, dan tras. Folder utama tidak bisa diganti nama atau dihapus.
 - Menghapus entri berarti memindahkannya ke tras. Entri di tras bisa dipulihkan. Entri di tras dihapus otomatis 7 hari setelah masuk ke sana.
 - Saran kata muncul setelah Anda mengetik minimal 3 karakter.
+- Saran hingga 15 karakter tampil satu baris. Saran lebih dari 20 karakter tampil dengan 10 karakter di baris pertama, lalu 5 karakter dan … di baris kedua. Teks yang disisipkan tetap utuh.
 
 **Pintasan** adalah ketikan singkat yang memunculkan entri di bilah saran:
 
 - Kata sandi di folder pw: ketik pw lalu huruf awal entri. Semua entri dengan huruf awal yang sama berbagi pintasan.
 - Nomor di folder num: ketik num untuk melihat semua nomor. Ketik num lalu 1 digit terakhir nomor (mis. num6) untuk menyaring nomor yang berakhiran 6. Nomor baru harus minimal 10 digit.
 - Kredensial di folder kred: ketik kred, lalu domain situs, lalu huruf pertama email. Contoh: kredgithubb untuk email yang diawali b dengan situs github.com. Ketik kred saja untuk melihat semua kredensial.
-- Folder site: isi harus berbentuk URL. Teks sebelum dan sesudah titik pertama minimal 2 karakter, jika tidak muncul "Bukan URL". Tanda / dan titik di akhir dihapus otomatis.
 - Akun di folder aut: pola yang sama dengan kred, diawali aut. Contoh: autgooglea.
 
 Pintasan tidak mengganti teks otomatis. Entri muncul di bilah saran, lalu ketuk untuk memasukkannya. Kata sandi dan kredensial tidak muncul saat kolom masih kosong.
 
 ## Papan klip
 
-Teks yang Anda salin tersimpan di panel Papan Klip. Riwayat ini hanya ada di memori. Riwayat hilang saat aplikasi ditutup dan dibersihkan otomatis 2 jam setelah teks disalin.
+Teks yang Anda salin tersimpan di panel Papan Klip. Riwayat ini hanya ada di memori. Riwayat tidak hilang saat aplikasi ditutup, dan dibersihkan otomatis 2 jam setelah teks disalin. Riwayat bisa hilang jika Android menghentikan proses keyboard, misalnya saat memori ponsel hampir penuh.
 
 ## Tombol Ctrl
 
