@@ -21,7 +21,7 @@ class TrashedSecretBackupTest {
         folder = SettingsRepository.FOLDER_SAMPAH,
         updatedAtMillis = 1L,
         deleted = false,
-        trashedFrom = SettingsRepository.FOLDER_FRASA
+        trashedFrom = SettingsRepository.FOLDER_PHRS
     ).copy(deleted = deleted)
 
     @Test
@@ -29,7 +29,7 @@ class TrashedSecretBackupTest {
         val json = PortableBackupEntry(trashedFrasa(), phrase).toJson()
         val decoded = PortableBackupEntry.fromJson(json)
         assertEquals(phrase, decoded.seed)
-        assertEquals(SettingsRepository.FOLDER_FRASA, decoded.entry.trashedFrom)
+        assertEquals(SettingsRepository.FOLDER_PHRS, decoded.entry.trashedFrom)
     }
 
     @Test

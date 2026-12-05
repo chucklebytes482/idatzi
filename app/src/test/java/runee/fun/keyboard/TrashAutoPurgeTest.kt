@@ -20,8 +20,8 @@ class TrashAutoPurgeTest {
         listOf(
             SettingsRepository.FOLDER_A2F,
             SettingsRepository.FOLDER_KATA_SANDI,
-            SettingsRepository.FOLDER_KREDENSIAL,
-            SettingsRepository.FOLDER_FRASA,
+            SettingsRepository.FOLDER_ENV,
+            SettingsRepository.FOLDER_PHRS,
             SettingsRepository.FOLDER_PRIBADI
         ).forEach { from ->
             assertTrue(from, SettingsRepository.isTrashAutoPurgeDue(trashed(from, now - 7 * day), now))

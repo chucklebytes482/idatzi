@@ -146,7 +146,6 @@
     <string name="storage_sd_card">Kartu SD (%1$s)</string>
     <string name="sync_never">Belum pernah disinkronkan</string>
     <string name="err_trashed_restore_first">Entri di tmp harus dipulihkan dulu.</string>
-    <string name="err_folder_deleted">Folder ini sudah dihapus.</string>
     <string name="err_phrase_min">Frasa harus minimal %1$s kata BIP39 bahasa Inggris.</string>
     <string name="err_phrase_exists">Frasa sudah ada di folder phrs.</string>
     <string name="err_phrase_locked">Frasa sudah terkunci.</string>

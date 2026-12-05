@@ -68,7 +68,7 @@ internal fun DictionaryEntryDialog(
     initialEntry: PersonalDictionaryEntry?,
     defaultFolderPath: String,
     isA2f: Boolean = false,
-    isKred: Boolean = false,
+    isEnv: Boolean = false,
     usedShortcuts: List<String> = emptyList(),
     onDismiss: () -> Unit,
     onSave: (word: String, shortcut: String, language: String, folder: String, secretPlain: String?, email: String, website: String, frasaPhrase: String?) -> Unit,
@@ -82,8 +82,8 @@ internal fun DictionaryEntryDialog(
     val isNew = initialEntry == null
     // Frasa BIP39: judul = kata pertama (tetap), field yang bisa diubah hanya label. Frasa penuh tidak pernah ditampilkan di sini.
     val origin = SettingsRepository.normalizeFolderPath(initialEntry?.trashedFrom)
-    val isFrasa = folder == SettingsRepository.FOLDER_FRASA ||
-        (inTrash && origin == SettingsRepository.FOLDER_FRASA)
+    val isFrasa = folder == SettingsRepository.FOLDER_PHRS ||
+        (inTrash && origin == SettingsRepository.FOLDER_PHRS)
     val frasaLabel = if (isFrasa) initialEntry?.word?.substringAfter('\n', "").orEmpty() else ""
     // Tempel diizinkan di kolom frasa baru (tanpa salin), supaya frasa dari pengelola kata sandi bisa ditempel.
     val originalToolbar = LocalTextToolbar.current
@@ -91,13 +91,13 @@ internal fun DictionaryEntryDialog(
     // Entri A2F menyimpan "email\nwebsite" di kolom kata.
     val a2fParts = initialEntry?.word?.split('\n').orEmpty()
     // Entri kredensial menyimpan "kata\nwebsite" di kolom kata.
-    val kredParts = if (isKred) initialEntry?.word?.split('\n').orEmpty() else emptyList()
+    val envParts = if (isEnv) initialEntry?.word?.split('\n').orEmpty() else emptyList()
 
     var email by remember(initialEntry) {
         mutableStateOf(
             when {
                 isA2f -> a2fParts.getOrElse(0) { "" }
-                isKred -> kredParts.getOrElse(2) { "" }
+                isEnv -> envParts.getOrElse(2) { "" }
                 else -> ""
             }
         )
@@ -106,7 +106,7 @@ internal fun DictionaryEntryDialog(
         mutableStateOf(
             when {
                 isA2f -> a2fParts.getOrElse(1) { "" }
-                isKred -> kredParts.getOrElse(1) { "" }
+                isEnv -> envParts.getOrElse(1) { "" }
                 else -> ""
             }
         )
@@ -115,7 +115,7 @@ internal fun DictionaryEntryDialog(
         mutableStateOf(
             when {
                 isA2f -> ""
-                isKred -> kredParts.getOrElse(0) { "" }
+                isEnv -> envParts.getOrElse(0) { "" }
                 isFrasa -> frasaLabel
                 else -> initialEntry?.word.orEmpty()
             }
@@ -140,8 +140,8 @@ internal fun DictionaryEntryDialog(
 
     val emailRegex = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
     // Field wajib kosong: menonaktifkan Simpan, tanpa pesan dan tanpa warna merah.
-    val emailMissing = (isA2f || isKred) && isNew && email.isBlank()
-    val siteMissing = (isA2f || (isKred && isNew)) &&
+    val emailMissing = (isA2f || isEnv) && isNew && email.isBlank()
+    val siteMissing = (isA2f || (isEnv && isNew)) &&
         SettingsRepository.normalizeWebsiteDomain(website).isBlank()
     val seedMissing = isA2f && isNew && seed.isBlank()
     // Pintasan A2F dibuat otomatis dari website saat simpan.
@@ -152,7 +152,7 @@ internal fun DictionaryEntryDialog(
 
     // Pesan format (bukan kosong) tetap ditampilkan.
     val emailError = when {
-        !(isA2f || isKred) || !isNew -> null
+        !(isA2f || isEnv) || !isNew -> null
         !email.trim().matches(emailRegex) -> stringResource(R.string.email_invalid)
         else -> null
     }
@@ -191,7 +191,7 @@ internal fun DictionaryEntryDialog(
                     inTrash -> stringResource(R.string.trash_entry)
                     isA2f && isNew -> stringResource(R.string.add_a2f_account)
                     isA2f -> stringResource(R.string.a2f_account)
-                    isKred && isNew -> stringResource(R.string.add_credential)
+                    isEnv && isNew -> stringResource(R.string.add_credential)
                     isFrasa && isNew -> stringResource(R.string.add_phrase)
                     isFrasa -> stringResource(R.string.bip39_phrase)
                     isNew -> stringResource(R.string.add_to_dictionary)
@@ -203,7 +203,7 @@ internal fun DictionaryEntryDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 // Website selalu paling atas untuk A2F dan env (termasuk pratinjau baca).
-                if (isA2f || isKred) {
+                if (isA2f || isEnv) {
                     Box(modifier = Modifier.fillMaxWidth()) {
                     OutlinedTextField(
                         value = website,
@@ -215,7 +215,7 @@ internal fun DictionaryEntryDialog(
                         modifier = Modifier.fillMaxWidth().testTag(
                             when {
                                 isA2f -> "a2f_website_input"
-                                else -> "kred_website_input"
+                                else -> "env_website_input"
                             }
                         )
                     )
@@ -262,7 +262,7 @@ internal fun DictionaryEntryDialog(
                             )
                         }
                         Text(
-                            text = stringResource(R.string.phrase_preview, Bip39.firstWord(phrase).ifEmpty { "-" }, SettingsRepository.FOLDER_FRASA + (Bip39.firstWord(phrase).firstOrNull()?.toString() ?: "")),
+                            text = stringResource(R.string.phrase_preview, Bip39.firstWord(phrase).ifEmpty { "-" }, SettingsRepository.FOLDER_PHRS + (Bip39.firstWord(phrase).firstOrNull()?.toString() ?: "")),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -299,7 +299,7 @@ internal fun DictionaryEntryDialog(
                     }
                 }
                 // Email env wajib saat membuat entri baru, dan terkunci setelah disimpan.
-                if (isKred) {
+                if (isEnv) {
                     Box(modifier = Modifier.fillMaxWidth()) {
                     OutlinedTextField(
                         value = email,
@@ -308,7 +308,7 @@ internal fun DictionaryEntryDialog(
                         colors = dictFieldColors(),
                         label = { Text(stringResource(R.string.email_label)) },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth().testTag("kred_email_input")
+                        modifier = Modifier.fillMaxWidth().testTag("env_email_input")
                     )
                     }
                 }

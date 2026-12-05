@@ -87,7 +87,7 @@ internal fun secretKindOf(entry: PersonalDictionaryEntry): SecretKind? {
     val inTrash = folder == SettingsRepository.FOLDER_SAMPAH
     return when {
         DictionaryEngine.isA2fEntry(entry) || (inTrash && origin == SettingsRepository.FOLDER_A2F) -> SecretKind.SEED
-        folder == SettingsRepository.FOLDER_FRASA || (inTrash && origin == SettingsRepository.FOLDER_FRASA) -> SecretKind.PHRASE
+        folder == SettingsRepository.FOLDER_PHRS || (inTrash && origin == SettingsRepository.FOLDER_PHRS) -> SecretKind.PHRASE
         else -> null
     }
 }

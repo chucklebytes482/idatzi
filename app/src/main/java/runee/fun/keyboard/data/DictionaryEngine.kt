@@ -30,7 +30,7 @@ object DictionaryEngine {
     /** Saran kata dari kamus pribadi dan saran email baru muncul setelah sekian karakter diketik. */
     const val MIN_PREFIX_SUGGEST_LEN = 3
     /** Jumlah karakter awal kata sandi kredensial yang ditampilkan; sisanya disensor dengan "…". */
-    const val KRED_VISIBLE_CHARS = 5
+    const val ENV_VISIBLE_CHARS = 5
 
     /** Mengetik ini (utuh) menampilkan semua entri kredensial di bilah saran. */
     const val ENV_TRIGGER = "env"
@@ -64,8 +64,8 @@ object DictionaryEngine {
     private fun isShortcutOnlyFolder(folder: String): Boolean {
         val norm = SettingsRepository.normalizeFolderPath(folder)
         return norm == SettingsRepository.FOLDER_KATA_SANDI ||
-            norm == SettingsRepository.FOLDER_KREDENSIAL ||
-            norm == SettingsRepository.FOLDER_FRASA ||
+            norm == SettingsRepository.FOLDER_ENV ||
+            norm == SettingsRepository.FOLDER_PHRS ||
             norm == SettingsRepository.FOLDER_A2F
     }
 
@@ -87,7 +87,7 @@ object DictionaryEngine {
                 parts.getOrElse(0) { "" }.trim(),
                 SettingsRepository.normalizeWebsiteDomain(parts.getOrElse(1) { "" })
             )
-            SettingsRepository.FOLDER_KREDENSIAL -> listOf(
+            SettingsRepository.FOLDER_ENV -> listOf(
                 SettingsRepository.normalizeWebsiteDomain(parts.getOrElse(1) { "" })
             )
             else -> emptyList()
@@ -210,21 +210,21 @@ object DictionaryEngine {
             return emailChoices(personalEntries, key.removePrefix(EMAIL_TRIGGER))
         }
         // Frasa: pintasan phrs + huruf pertama kata pertama (mis. phrsa). Tampil sebagai kata pertama, sisipan seluruh frasa.
-        if (key.startsWith(SettingsRepository.FOLDER_FRASA) && key.length > SettingsRepository.FOLDER_FRASA.length) {
+        if (key.startsWith(SettingsRepository.FOLDER_PHRS) && key.length > SettingsRepository.FOLDER_PHRS.length) {
             return frasaChoices(key, personalEntries)
         }
         // Kredensial: "env" menampilkan semua; "env" + domain (+ huruf email) menyaring. Lihat accountMatches.
         if (key.startsWith(ENV_TRIGGER)) {
             val matches = if (key == ENV_TRIGGER) {
                 personalEntries.filter { entry ->
-                    !entry.deleted && SettingsRepository.normalizeFolderPath(entry.folder) == SettingsRepository.FOLDER_KREDENSIAL
+                    !entry.deleted && SettingsRepository.normalizeFolderPath(entry.folder) == SettingsRepository.FOLDER_ENV
                 }
             } else {
-                accountMatches(key, SettingsRepository.FOLDER_KREDENSIAL, personalEntries)
+                accountMatches(key, SettingsRepository.FOLDER_ENV, personalEntries)
             }
             // Tampilan disensor; sisipan tetap kata sandi utuh.
             return rankByRecency(matches)
-                .map { FolderChoice(it.id, maskedKredWord(displayWord(it)), displayWord(it)) }
+                .map { FolderChoice(it.id, maskedEnvWord(displayWord(it)), displayWord(it)) }
                 .filter { it.insertText.isNotEmpty() }
         }
         // "pwd" sendiri: pintasan pribadi yang persis "pwd" (folder apa pun) juga disensor, agar sandi tidak tampil utuh di bilah.
@@ -234,7 +234,7 @@ object DictionaryEngine {
                     entry.shortcut.trim().equals(key, ignoreCase = true)
             }
             return rankByRecency(exact)
-                .map { FolderChoice(it.id, maskedKredWord(displayWord(it)), displayWord(it)) }
+                .map { FolderChoice(it.id, maskedEnvWord(displayWord(it)), displayWord(it)) }
                 .filter { it.insertText.isNotEmpty() }
         }
         if (!(key.startsWith(SettingsRepository.FOLDER_KATA_SANDI) && key.length > 2)) return emptyList()
@@ -245,7 +245,7 @@ object DictionaryEngine {
         }
         // Tampilan disensor seperti kredensial; sisipan tetap kata sandi utuh.
         return rankByRecency(matches)
-            .map { FolderChoice(it.id, maskedKredWord(displayWord(it)), displayWord(it)) }
+            .map { FolderChoice(it.id, maskedEnvWord(displayWord(it)), displayWord(it)) }
             .filter { it.insertText.isNotEmpty() }
     }
 
@@ -255,8 +255,8 @@ object DictionaryEngine {
         personalEntries: List<PersonalDictionaryEntry>
     ): List<FolderChoice> {
         val matches = personalEntries.filter { entry ->
-            !entry.deleted && SettingsRepository.normalizeFolderPath(entry.folder) == SettingsRepository.FOLDER_FRASA &&
-                (SettingsRepository.autoShortcut(SettingsRepository.FOLDER_FRASA, entry.word) == key ||
+            !entry.deleted && SettingsRepository.normalizeFolderPath(entry.folder) == SettingsRepository.FOLDER_PHRS &&
+                (SettingsRepository.autoShortcut(SettingsRepository.FOLDER_PHRS, entry.word) == key ||
                     entry.shortcut.trim().equals(key, ignoreCase = true))
         }
         return rankByRecency(matches).mapNotNull { entry ->
@@ -278,9 +278,9 @@ object DictionaryEngine {
         return emailChoices(personalEntries, key)
     }
 
-    /** Kata sandi kredensial untuk tampilan saran: [KRED_VISIBLE_CHARS] karakter awal lalu "…". */
-    internal fun maskedKredWord(password: String): String =
-        password.take(KRED_VISIBLE_CHARS) + "…"
+    /** Kata sandi kredensial untuk tampilan saran: [ENV_VISIBLE_CHARS] karakter awal lalu "…". */
+    internal fun maskedEnvWord(password: String): String =
+        password.take(ENV_VISIBLE_CHARS) + "…"
 
     /** Email dari folder totp dan env, unik (tanpa huruf besar/kecil), diurutkan abjad. */
     private fun emailChoices(
@@ -293,7 +293,7 @@ object DictionaryEngine {
             .filter { entry ->
                 val norm = SettingsRepository.normalizeFolderPath(entry.folder)
                 !entry.deleted &&
-                    (norm == SettingsRepository.FOLDER_A2F || norm == SettingsRepository.FOLDER_KREDENSIAL)
+                    (norm == SettingsRepository.FOLDER_A2F || norm == SettingsRepository.FOLDER_ENV)
             }
             // Kredensial menyimpan "kata sandi\ndomain\nemail": email ada di kolom ketiga, bukan kata pertama.
             .map { entry -> entry.id to SettingsRepository.accountEmailOf(entry.folder, entry.word) }
@@ -343,7 +343,7 @@ object DictionaryEngine {
             val lowerWord = trimmedWord.lowercase(Locale.ROOT)
             val shortcutOnly = isShortcutOnlyFolder(entry.folder)
             // Frasa tidak pernah masuk peta pintasan biasa; hanya lewat findPagedShortcutChoices.
-            val isFrasa = SettingsRepository.normalizeFolderPath(entry.folder) == SettingsRepository.FOLDER_FRASA
+            val isFrasa = SettingsRepository.normalizeFolderPath(entry.folder) == SettingsRepository.FOLDER_PHRS
 
             if (entry.shortcut.isNotBlank() && !isFrasa) {
                 if (!shortcutOnly) {

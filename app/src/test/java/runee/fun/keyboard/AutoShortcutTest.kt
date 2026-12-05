@@ -14,7 +14,7 @@ class AutoShortcutTest {
         PersonalDictionaryEntry(id = id, word = id, shortcut = shortcut, folder = folder, deleted = deleted)
 
     @Test
-    fun pwShortcutUsesFirstCharPlusPw() {
+    fun pwdShortcutUsesFirstCharPlusPw() {
         assertEquals("pwdg", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_KATA_SANDI, "Github"))
     }
 
@@ -25,51 +25,51 @@ class AutoShortcutTest {
     }
 
     @Test
-    fun lockedFoldersArePwAutKred() {
+    fun lockedFoldersArePwdTotpEnv() {
         listOf(SettingsRepository.FOLDER_KATA_SANDI,
-            SettingsRepository.FOLDER_A2F, SettingsRepository.FOLDER_KREDENSIAL).forEach {
+            SettingsRepository.FOLDER_A2F, SettingsRepository.FOLDER_ENV).forEach {
             assertTrue(it, SettingsRepository.isShortcutLockedFolder(it))
         }
     }
 
     @Test
-    fun kredShortcutUsesWebsiteMainDomain() {
+    fun envShortcutUsesWebsiteMainDomain() {
         assertEquals(
             "envgithub",
-            SettingsRepository.autoShortcut(SettingsRepository.FOLDER_KREDENSIAL, "budi\ngithub.com")
+            SettingsRepository.autoShortcut(SettingsRepository.FOLDER_ENV, "budi\ngithub.com")
         )
         assertEquals(
             "envgithub",
-            SettingsRepository.autoShortcut(SettingsRepository.FOLDER_KREDENSIAL, "budi\nhttps://www.github.com/login")
+            SettingsRepository.autoShortcut(SettingsRepository.FOLDER_ENV, "budi\nhttps://www.github.com/login")
         )
     }
 
     @Test
-    fun kredAndAutSharedMainDomainUsesSameShortcutPrefix() {
-        assertEquals("envbca", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_KREDENSIAL, "ani\nbca.co.id"))
+    fun envAndTotpSharedMainDomainUsesSameShortcutPrefix() {
+        assertEquals("envbca", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_ENV, "ani\nbca.co.id"))
         assertEquals("totpbbcx", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_A2F, "x@y.com\nwww.bbc.co.uk"))
     }
 
     @Test
-    fun kredWithoutWebsiteGetsNoShortcut() {
-        assertEquals("", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_KREDENSIAL, "BCA"))
+    fun envWithoutWebsiteGetsNoShortcut() {
+        assertEquals("", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_ENV, "BCA"))
     }
 
     @Test
-    fun kredKeywordShowsActiveCredentialsOnly() {
-        val kred1 = PersonalDictionaryEntry(id = "k1", word = "budi\ngithub.com", shortcut = "envgithub",
-            folder = SettingsRepository.FOLDER_KREDENSIAL, updatedAtMillis = 1L)
-        val kred2 = PersonalDictionaryEntry(id = "k2", word = "ani\nbca.co.id", shortcut = "envbca",
-            folder = SettingsRepository.FOLDER_KREDENSIAL, updatedAtMillis = 2L)
-        val trashedKred = PersonalDictionaryEntry(id = "k3", word = "old\nold.com", shortcut = "",
-            folder = SettingsRepository.FOLDER_KREDENSIAL, deleted = true, updatedAtMillis = 3L)
-        val result = DictionaryEngine.findShortcutMatches("env", listOf(kred1, kred2, trashedKred))
+    fun envKeywordShowsActiveCredentialsOnly() {
+        val env1 = PersonalDictionaryEntry(id = "k1", word = "budi\ngithub.com", shortcut = "envgithub",
+            folder = SettingsRepository.FOLDER_ENV, updatedAtMillis = 1L)
+        val env2 = PersonalDictionaryEntry(id = "k2", word = "ani\nbca.co.id", shortcut = "envbca",
+            folder = SettingsRepository.FOLDER_ENV, updatedAtMillis = 2L)
+        val trashedEnv = PersonalDictionaryEntry(id = "k3", word = "old\nold.com", shortcut = "",
+            folder = SettingsRepository.FOLDER_ENV, deleted = true, updatedAtMillis = 3L)
+        val result = DictionaryEngine.findShortcutMatches("env", listOf(env1, env2, trashedEnv))
         // Tampilan env disensor: 5 karakter awal lalu "…".
         assertEquals(listOf("ani…", "budi…"), result)
     }
 
     @Test
-    fun threeLettersOfPersonalWordDoNotShowKredential() {
+    fun threeLettersOfPersonalWordDoNotShowEnv() {
         val pribadi = PersonalDictionaryEntry(id = "p1", word = "kredit", shortcut = "",
             folder = SettingsRepository.FOLDER_PRIBADI)
         assertEquals(emptyList<String>(), DictionaryEngine.findShortcutMatches("kre", listOf(pribadi)))
@@ -85,7 +85,7 @@ class AutoShortcutTest {
     }
 
     @Test
-    fun autShortcutUsesWebsiteMainDomainAndEmailLetter() {
+    fun totpShortcutUsesWebsiteMainDomainAndEmailLetter() {
         assertEquals(
             "totpgoogleb",
             SettingsRepository.autoShortcut(SettingsRepository.FOLDER_A2F, "budi@x.com\ngoogle.com")
@@ -97,13 +97,13 @@ class AutoShortcutTest {
     }
 
     @Test
-    fun autShortcutLetterIsLowercaseFirstLetterOrDigitOfEmail() {
+    fun totpShortcutLetterIsLowercaseFirstLetterOrDigitOfEmail() {
         assertEquals("totpgoogleb", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_A2F, "Budi@x.com\ngoogle.com"))
         assertEquals("totpgoogle7", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_A2F, "7budi@x.com\ngoogle.com"))
     }
 
     @Test
-    fun autAccountsWithSameDomainShareShortcut() {
+    fun totpAccountsWithSameDomainShareShortcut() {
         val first = SettingsRepository.autoShortcut(SettingsRepository.FOLDER_A2F, "budi@x.com\ngoogle.com")
         val second = SettingsRepository.autoShortcut(
             SettingsRepository.FOLDER_A2F,
@@ -115,7 +115,7 @@ class AutoShortcutTest {
     }
 
     @Test
-    fun autWithoutWebsiteGetsNoShortcut() {
+    fun totpWithoutWebsiteGetsNoShortcut() {
         assertEquals("", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_A2F, "budi@x.com\n"))
     }
 
@@ -141,16 +141,16 @@ class AutoShortcutTest {
     }
 
     @Test
-    fun websiteFromKredAppearsButPasswordDoesNot() {
+    fun websiteFromEnvAppearsButPasswordDoesNot() {
         val env = PersonalDictionaryEntry(id = "k1", word = "rahasia123\ngithub.com", shortcut = "envgithub",
-            folder = SettingsRepository.FOLDER_KREDENSIAL)
+            folder = SettingsRepository.FOLDER_ENV)
         // Saran mulai dari MIN_PREFIX_SUGGEST_LEN (3) karakter.
         assertTrue(suggest("githu", env).contains("github.com"))
         assertTrue(suggest("rahas", env).isEmpty())
     }
 
     @Test
-    fun pwAndTrashContactsNeverSuggested() {
+    fun pwdAndTrashContactsNeverSuggested() {
         val pwd = PersonalDictionaryEntry(id = "p1", word = "Github", shortcut = "pwdg", folder = SettingsRepository.FOLDER_KATA_SANDI)
         val trashedAut = PersonalDictionaryEntry(id = "a2", word = "zed@x.com\nzedsite.com", shortcut = "",
             folder = SettingsRepository.FOLDER_SAMPAH, trashedFrom = SettingsRepository.FOLDER_A2F)
@@ -159,7 +159,7 @@ class AutoShortcutTest {
     }
 
     @Test
-    fun pwShortcutShowsAllMatchingInitialsIncludingLegacyNumberedEntries() {
+    fun pwdShortcutShowsAllMatchingInitialsIncludingLegacyNumberedEntries() {
         val entries = (1..7).map { index ->
             e("pwd$index", if (index == 1) "pwdg" else "pwdg$index", SettingsRepository.FOLDER_KATA_SANDI)
                 .copy(word = "Gambar $index", updatedAtMillis = index.toLong())
@@ -178,9 +178,9 @@ class AutoShortcutTest {
     }
 
     @Test
-    fun domainShortcutsReturnEveryMatchingKredAndA2fAccount() {
+    fun domainShortcutsReturnEveryMatchingEnvAndA2fAccount() {
         val env = (1..7).map { index ->
-            e("k$index", "envgithub$index", SettingsRepository.FOLDER_KREDENSIAL)
+            e("k$index", "envgithub$index", SettingsRepository.FOLDER_ENV)
                 .copy(word = "akun $index\nlogin.github.com", updatedAtMillis = index.toLong())
         }
         val a2f = (1..7).map { index ->
@@ -202,7 +202,7 @@ class AutoShortcutTest {
             secretCipher = secret, deleted = deleted, updatedAtMillis = updated)
 
     @Test
-    fun autNeedsDomainAndEmailLetterAndIgnoresDomainOnly() {
+    fun totpNeedsDomainAndEmailLetterAndIgnoresDomainOnly() {
         val a2f = listOf(
             a2fAccount("a1", "anisa@x.com", "github.com", updated = 1L),
             a2fAccount("a2", "budi@x.com", "github.com", updated = 2L),
@@ -226,24 +226,24 @@ class AutoShortcutTest {
     }
 
     @Test
-    fun kredShortcutIncludesEmailLetterAndTiersFilter() {
+    fun envShortcutIncludesEmailLetterAndTiersFilter() {
         assertEquals(
             "envgithuba",
-            SettingsRepository.autoShortcut(SettingsRepository.FOLDER_KREDENSIAL, "rahasia\ngithub.com\nanisa@x.com")
+            SettingsRepository.autoShortcut(SettingsRepository.FOLDER_ENV, "rahasia\ngithub.com\nanisa@x.com")
         )
         assertEquals(
             "envgithub",
-            SettingsRepository.autoShortcut(SettingsRepository.FOLDER_KREDENSIAL, "rahasia\ngithub.com")
+            SettingsRepository.autoShortcut(SettingsRepository.FOLDER_ENV, "rahasia\ngithub.com")
         )
         val env = listOf(
             PersonalDictionaryEntry(id = "k1", word = "rahasia\ngithub.com\nanisa@x.com",
-                folder = SettingsRepository.FOLDER_KREDENSIAL, updatedAtMillis = 1L),
+                folder = SettingsRepository.FOLDER_ENV, updatedAtMillis = 1L),
             PersonalDictionaryEntry(id = "k2", word = "sandi\ngithub.com\nbudi@x.com",
-                folder = SettingsRepository.FOLDER_KREDENSIAL, updatedAtMillis = 2L),
+                folder = SettingsRepository.FOLDER_ENV, updatedAtMillis = 2L),
             PersonalDictionaryEntry(id = "k3", word = "kunci\ngoogle.com\nanto@x.com",
-                folder = SettingsRepository.FOLDER_KREDENSIAL, updatedAtMillis = 3L),
+                folder = SettingsRepository.FOLDER_ENV, updatedAtMillis = 3L),
             PersonalDictionaryEntry(id = "k4", word = "lama\ngithub.com",
-                folder = SettingsRepository.FOLDER_KREDENSIAL, updatedAtMillis = 0L)
+                folder = SettingsRepository.FOLDER_ENV, updatedAtMillis = 0L)
         )
         // Kata sandi disensor: 5 karakter awal lalu "…" (sisipan tetap utuh, lihat findPagedShortcutChoices).
         assertEquals(listOf("sandi…", "rahas…", "lama…"), DictionaryEngine.findPagedShortcutWords("envgithub", env))
@@ -269,22 +269,22 @@ class AutoShortcutTest {
 
     @Test
     fun mainDomainSortKeyUsesLabelWithoutTld() {
-        assertEquals("google", SettingsRepository.mainDomainSortKey(site(SettingsRepository.FOLDER_KREDENSIAL, "google.com")))
+        assertEquals("google", SettingsRepository.mainDomainSortKey(site(SettingsRepository.FOLDER_ENV, "google.com")))
         assertEquals("google", SettingsRepository.mainDomainSortKey(site(SettingsRepository.FOLDER_A2F, "https://myaccount.google.com/")))
-        assertEquals("bbc", SettingsRepository.mainDomainSortKey(site(SettingsRepository.FOLDER_KREDENSIAL, "www.bbc.co.uk/news")))
+        assertEquals("bbc", SettingsRepository.mainDomainSortKey(site(SettingsRepository.FOLDER_ENV, "www.bbc.co.uk/news")))
         assertEquals("", SettingsRepository.mainDomainSortKey(site(SettingsRepository.FOLDER_PRIBADI, "google.com")))
-        assertEquals("", SettingsRepository.mainDomainSortKey(site(SettingsRepository.FOLDER_KREDENSIAL, "")))
+        assertEquals("", SettingsRepository.mainDomainSortKey(site(SettingsRepository.FOLDER_ENV, "")))
     }
 
     @Test
     fun frasaShortcutUsesFirstLetterOfFirstWordAndIgnoresLabel() {
-        assertEquals("phrsa", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_FRASA, "abandon"))
-        assertEquals("phrsa", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_FRASA, "abandon\ndompet utama"))
-        assertEquals("phrsz", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_FRASA, "zoo\nlabel"))
+        assertEquals("phrsa", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_PHRS, "abandon"))
+        assertEquals("phrsa", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_PHRS, "abandon\ndompet utama"))
+        assertEquals("phrsz", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_PHRS, "zoo\nlabel"))
     }
 
     @Test
     fun frasaIsLockedFolder() {
-        assertTrue(SettingsRepository.isShortcutLockedFolder(SettingsRepository.FOLDER_FRASA))
+        assertTrue(SettingsRepository.isShortcutLockedFolder(SettingsRepository.FOLDER_PHRS))
     }
 }

@@ -145,7 +145,6 @@
     <string name="storage_sd_card">SD card (%1$s)</string>
     <string name="sync_never">Never synced</string>
     <string name="err_trashed_restore_first">Restore the entry from the trash first.</string>
-    <string name="err_folder_deleted">This folder has already been deleted.</string>
     <string name="err_phrase_min">A phrase needs at least %1$s English BIP39 words.</string>
     <string name="err_phrase_exists">This phrase already exists in the phrase folder.</string>
     <string name="err_phrase_locked">The phrase is already locked.</string>

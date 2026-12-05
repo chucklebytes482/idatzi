@@ -817,11 +817,11 @@ class KeyboardEngineUnitTest {
     }
 
     @Test
-    fun dictionaryEngine_kataSandiAndKredensialNeverLeakIdleOrByPrefixOnlyByShortcut() {
+    fun dictionaryEngine_kataSandiAndEnvNeverLeakIdleOrByPrefixOnlyByShortcut() {
         val entries = listOf(
             PersonalDictionaryEntry(id = "pub", word = "Halo dunia", shortcut = "hd", folder = "priv", updatedAtMillis = 1L),
             PersonalDictionaryEntry(id = "pwd1", word = "RahasiaSandi!2026", shortcut = "pwd1", folder = "pwd", updatedAtMillis = 2L),
-            PersonalDictionaryEntry(id = "pw_no_sc", word = "SandiTanpaPintasan", shortcut = "", folder = "pwd", updatedAtMillis = 3L),
+            PersonalDictionaryEntry(id = "pwd_no_sc", word = "SandiTanpaPintasan", shortcut = "", folder = "pwd", updatedAtMillis = 3L),
             PersonalDictionaryEntry(id = "cred1", word = "sk-live-secret-9988", shortcut = "apikey", folder = "env", updatedAtMillis = 4L)
         )
         // 1. Idle bar MUST NOT contain pwd or env entries
@@ -835,9 +835,9 @@ class KeyboardEngineUnitTest {
         assertTrue(DictionaryEngine.getSuggestions("sk-live", "", entries).suggestions.isEmpty())
 
         // 3. Typing their exact shortcut DOES surface them immediately
-        val pwMatch = DictionaryEngine.getSuggestions("pwd1", "", entries)
-        assertEquals("RahasiaSandi!2026", pwMatch.primaryAutoCorrect)
-        assertEquals(listOf("RahasiaSandi!2026"), pwMatch.suggestions)
+        val pwdMatch = DictionaryEngine.getSuggestions("pwd1", "", entries)
+        assertEquals("RahasiaSandi!2026", pwdMatch.primaryAutoCorrect)
+        assertEquals(listOf("RahasiaSandi!2026"), pwdMatch.suggestions)
 
         val credMatch = DictionaryEngine.getSuggestions("apikey", "", entries)
         assertEquals("sk-live-secret-9988", credMatch.primaryAutoCorrect)

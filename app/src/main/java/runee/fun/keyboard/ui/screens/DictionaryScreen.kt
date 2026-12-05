@@ -184,7 +184,7 @@ fun DictionaryScreen(
         }
     }
 
-    val frasaGridMode = !isSearching && SettingsRepository.normalizeFolderPath(currentFolderPath) == SettingsRepository.FOLDER_FRASA
+    val frasaGridMode = !isSearching && SettingsRepository.normalizeFolderPath(currentFolderPath) == SettingsRepository.FOLDER_PHRS
 
     val folderEntryCountMap = remember(allOrderedFolders, activeEntriesAll) {
         allOrderedFolders.associateWith { folderName ->
@@ -467,7 +467,7 @@ fun DictionaryScreen(
             initialEntry = current,
             defaultFolderPath = currentFolderPath,
             isA2f = dialogFolder == SettingsRepository.FOLDER_A2F,
-            isKred = dialogFolder == SettingsRepository.FOLDER_KREDENSIAL,
+            isEnv = dialogFolder == SettingsRepository.FOLDER_ENV,
             usedShortcuts = dictionary.filter {
                 !it.deleted && it.id != current?.id && SettingsRepository.normalizeFolderPath(it.folder) != SettingsRepository.FOLDER_SAMPAH
             }.map { it.shortcut },
@@ -486,7 +486,7 @@ fun DictionaryScreen(
                     Toast.makeText(context, it.message ?: context.getString(R.string.save_failed), Toast.LENGTH_LONG).show()
                 }
             },
-            onViewPhrase = if (current != null && dialogFolder == SettingsRepository.FOLDER_FRASA) {
+            onViewPhrase = if (current != null && dialogFolder == SettingsRepository.FOLDER_PHRS) {
                 {
                     val phrase = SettingsRepository.frasaPhraseOf(current)
                     if (phrase == null) {
@@ -723,10 +723,10 @@ private fun FolderRowCard(
         SettingsRepository.FOLDER_NOMOR -> Icons.Default.Phone
         SettingsRepository.FOLDER_PRIBADI -> Icons.Default.Person
         SettingsRepository.FOLDER_KATA_SANDI -> Icons.Default.Lock
-        SettingsRepository.FOLDER_KREDENSIAL -> Icons.Default.Key
+        SettingsRepository.FOLDER_ENV -> Icons.Default.Key
         SettingsRepository.FOLDER_A2F -> Icons.Default.Shield
         SettingsRepository.FOLDER_BALASAN_CEPAT -> Icons.Default.Bolt
-        SettingsRepository.FOLDER_FRASA -> Icons.Default.Bookmark
+        SettingsRepository.FOLDER_PHRS -> Icons.Default.Bookmark
         else -> Icons.Default.Folder
     }
 
@@ -891,11 +891,11 @@ private fun DictionaryItemCard(
                 val folderNorm = SettingsRepository.normalizeFolderPath(entry.folder)
                 val parts = entry.word.split('\n')
                 val isA2fCard = folderNorm == SettingsRepository.FOLDER_A2F
-                val isKredCard = folderNorm == SettingsRepository.FOLDER_KREDENSIAL
+                val isEnvCard = folderNorm == SettingsRepository.FOLDER_ENV
                 // Frasa (juga yang ada di Sampah dari frasa): judul = kata pertama, label opsional di bawahnya.
-                val isFrasaCard = folderNorm == SettingsRepository.FOLDER_FRASA ||
+                val isFrasaCard = folderNorm == SettingsRepository.FOLDER_PHRS ||
                     (folderNorm == SettingsRepository.FOLDER_SAMPAH &&
-                        SettingsRepository.normalizeFolderPath(entry.trashedFrom) == SettingsRepository.FOLDER_FRASA)
+                        SettingsRepository.normalizeFolderPath(entry.trashedFrom) == SettingsRepository.FOLDER_PHRS)
                 val primaryText: String
                 val secondaryText: String?
                 when {
@@ -905,7 +905,7 @@ private fun DictionaryItemCard(
                         primaryText = site.ifBlank { email }
                         secondaryText = email.takeIf { site.isNotBlank() && it.isNotBlank() }
                     }
-                    isKredCard -> {
+                    isEnvCard -> {
                         val site = parts.getOrElse(1) { "" }.trim()
                         val kata = DictionaryEngine.displayWord(entry)
                         primaryText = site.ifBlank { kata }

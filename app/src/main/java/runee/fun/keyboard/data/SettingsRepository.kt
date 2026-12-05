@@ -231,9 +231,8 @@ class SettingsRepository(
             runCatching { dictListAdapter.fromJson(raw) }.getOrNull() ?: defaultDictionaryEntries()
         }
         return dedupeById(list).map { entry ->
-            val moved = migrateRetiredFolderEntry(entry, entry.updatedAtMillis)
-            val norm = normalizeFolderPath(moved.folder)
-            if (norm == moved.folder) moved else moved.copy(folder = norm)
+            val norm = normalizeFolderPath(entry.folder)
+            if (norm == entry.folder) entry else entry.copy(folder = norm)
         }
     }
 
@@ -308,10 +307,9 @@ class SettingsRepository(
             // Folder entri yang sudah ada tetap sama saat diedit.
             val targetFolder = existing?.let { normalizeFolderPath(it.folder) } ?: normalizedFolder
             require(targetFolder != FOLDER_SAMPAH) { KeyboardApp.getString(R.string.err_trashed_restore_first) }
-            require(targetFolder !in FOLDER_DIHAPUS) { KeyboardApp.getString(R.string.err_folder_deleted) }
             val isA2f = targetFolder == FOLDER_A2F
-            val isKred = targetFolder == FOLDER_KREDENSIAL
-            val isFrasa = targetFolder == FOLDER_FRASA
+            val isEnv = targetFolder == FOLDER_ENV
+            val isFrasa = targetFolder == FOLDER_PHRS
 
             val wordStored: String
             var cipher = ""
@@ -326,7 +324,7 @@ class SettingsRepository(
                     cipher = SecretVault.encryptSecret(phrase)
                     val dupKey = frasaPhraseKey(phrase)
                     require(current.none { other ->
-                        other.id != id && !other.deleted && normalizeFolderPath(other.folder) == FOLDER_FRASA &&
+                        other.id != id && !other.deleted && normalizeFolderPath(other.folder) == FOLDER_PHRS &&
                             frasaPhraseOf(other)?.let { frasaPhraseKey(it) } == dupKey
                     }) { KeyboardApp.getString(R.string.err_phrase_exists) }
                 } else {
@@ -354,7 +352,7 @@ class SettingsRepository(
                     wordStored = "${existing.word.substringBefore('\n')}\n$cleanSite"
                     cipher = existing.secretCipher
                 }
-            } else if (isKred && existing == null) {
+            } else if (isEnv && existing == null) {
                 require(trimmedWord.isNotEmpty()) { KeyboardApp.getString(R.string.err_word_required) }
                 require(cleanSite.isNotBlank()) { KeyboardApp.getString(R.string.err_cred_site_required) }
                 require(EMAIL_REGEX.matches(cleanEmail)) { KeyboardApp.getString(R.string.err_cred_email_required) }
@@ -428,7 +426,7 @@ class SettingsRepository(
 
     suspend fun createFolder(folderPath: String) {
         val normalized = normalizeFolderPath(folderPath)
-        if (normalized.isEmpty() || normalized in FOLDER_DIHAPUS) return
+        if (normalized.isEmpty()) return
         dataStore.edit { prefs ->
             val currentEntries = parseDictionaryList(prefs[Keys.DICTIONARY_JSON])
             val currentFolders = parseFolderList(prefs[Keys.FOLDERS_JSON])
@@ -446,7 +444,7 @@ class SettingsRepository(
         val normOld = normalizeFolderPath(oldPath)
         if (normOld.isEmpty() || isPrimaryFolder(normOld)) return
         val normNew = normalizeFolderPath(newNameOrPath)
-        if (normNew.isEmpty() || normNew == normOld || normNew in FOLDER_DIHAPUS) return
+        if (normNew.isEmpty() || normNew == normOld) return
 
         val now = System.currentTimeMillis()
         dataStore.edit { prefs ->
@@ -595,9 +593,9 @@ class SettingsRepository(
             for (i in updated.indices) {
                 val e = updated[i]
                 if (e.id !in entryIds || e.deleted || normalizeFolderPath(e.folder) != FOLDER_SAMPAH) continue
-                val target = normalizeFolderPath(e.trashedFrom).let { if (it in FOLDER_DIHAPUS) "" else it }
+                val target = normalizeFolderPath(e.trashedFrom)
                 // Frasa tidak bisa dibaca atau sudah ada aktif di folder frasa: tetap di Sampah.
-                if (target == FOLDER_FRASA) {
+                if (target == FOLDER_PHRS) {
                     val key = frasaPhraseOf(e)?.let { frasaPhraseKey(it) } ?: continue
                     if (key in activeKeys) continue
                 }
@@ -614,17 +612,6 @@ class SettingsRepository(
             prefs[Keys.FOLDERS_JSON] = stringListAdapter.toJson(finalFolders)
             prefs[Keys.PENDING_CHANGES] = true
         }
-    }
-
-    /**
-     * Entri aktif di folder yang sudah dihapus (gm, web) dipindah ke Sampah dengan asal folder itu.
-     * Waktu pindah = [now], supaya masa 7 hari di Sampah dihitung dari sekarang.
-     * Mengembalikan instance yang sama jika tidak ada yang perlu diubah.
-     */
-    private fun migrateRetiredFolderEntry(entry: PersonalDictionaryEntry, now: Long): PersonalDictionaryEntry {
-        val origin = normalizeFolderPath(entry.folder)
-        if (entry.deleted || origin !in FOLDER_DIHAPUS) return entry
-        return entry.copy(folder = FOLDER_SAMPAH, trashedFrom = origin, updatedAtMillis = now)
     }
 
     private fun moveToTrash(
@@ -654,7 +641,7 @@ class SettingsRepository(
             val local = snapshot(prefs)
             val entries = local.entries.associateByTo(linkedMapOf()) { it.id }
             for (record in remote.entries) {
-                val incoming = migrateRetiredFolderEntry(record.entry, System.currentTimeMillis())
+                val incoming = record.entry
                 val existing = entries[incoming.id]
                 if (existing != null && !existing.deleted && !incoming.deleted) {
                     require(secretKindOf(existing) == secretKindOf(incoming)) {
@@ -699,8 +686,7 @@ class SettingsRepository(
         entries: List<PersonalDictionaryEntry>,
         folders: List<String> = emptyList()
     ): Pair<List<PersonalDictionaryEntry>, List<String>> {
-        val nowMillis = System.currentTimeMillis()
-        var normalizedEntries = entries.map { migrateRetiredFolderEntry(it, nowMillis) }.map { entry ->
+        var normalizedEntries = entries.map { entry ->
             val normFolder = normalizeFolderPath(entry.folder)
             if (normFolder == entry.folder) entry else entry.copy(folder = normFolder)
         }
@@ -829,12 +815,6 @@ class SettingsRepository(
     }
 
     companion object {
-        /** Folder gm sudah dihapus. Kodenya hanya dipakai untuk migrasi entri lama dan tidak bisa dibuat lagi. */
-        private const val FOLDER_GMAIL_DIHAPUS = "gm"
-        /** Folder web sudah dihapus (v11). Entri lamanya dipindah ke Sampah; kodenya tidak bisa dibuat lagi. */
-        private const val FOLDER_WEB_DIHAPUS = "web"
-        /** Semua folder yang sudah dihapus. Tidak masuk daftar folder dan tidak bisa dibuat atau diganti nama. */
-        private val FOLDER_DIHAPUS = setOf(FOLDER_GMAIL_DIHAPUS, FOLDER_WEB_DIHAPUS)
         const val FOLDER_NOMOR = "num"
         const val FOLDER_PRIBADI = "priv"
         const val FOLDER_KATA_SANDI = "pwd"
@@ -843,8 +823,8 @@ class SettingsRepository(
         /** Entri baru di folder num (atau yang dipindah ke num) wajib punya minimal 10 digit. */
         const val MIN_NOMOR_DIGITS = 10
         /** Frasa pemulihan BIP39. Judul = kata pertama (tetap) + label opsional; frasa tersimpan terenkripsi. */
-        const val FOLDER_FRASA = "phrs"
-        const val FOLDER_KREDENSIAL = "env"
+        const val FOLDER_PHRS = "phrs"
+        const val FOLDER_ENV = "env"
         const val FOLDER_A2F = "totp"
         const val FOLDER_SAMPAH = "tmp"
 
@@ -874,9 +854,9 @@ class SettingsRepository(
 
         val PRIMARY_FOLDERS: List<String> = listOf(
             FOLDER_A2F,
-            FOLDER_KREDENSIAL,
+            FOLDER_ENV,
             FOLDER_KATA_SANDI,
-            FOLDER_FRASA,
+            FOLDER_PHRS,
             FOLDER_NOMOR,
             FOLDER_PRIBADI,
             FOLDER_BALASAN_CEPAT,
@@ -884,7 +864,7 @@ class SettingsRepository(
         )
 
         /**
-         * Dasar pintasan otomatis (prefix folder + huruf). Folder gm sudah dihapus.
+         * Dasar pintasan otomatis (prefix folder + huruf).
          * pwd + huruf/angka pertama kata (Github -> pwdg)
          * totp + nama domain utama tanpa TLD + huruf pertama email (word = "email\nwebsite"; budi@x.com + github.com -> totpgithubb; myaccount.google.com + anisa@x.com -> totpgooglea). Huruf pertama yang dipakai adalah huruf atau angka pertama email, kecil. Kosong jika website kosong.
          * env + nama domain utama tanpa TLD + huruf pertama email (word = "kata\nwebsite\nemail"; github.com + budi@x.com -> envgithubb; tanpa email -> envgithub). Kosong jika website kosong.
@@ -895,9 +875,9 @@ class SettingsRepository(
             return when (normalizeFolderPath(folder)) {
                 FOLDER_KATA_SANDI -> w.firstOrNull { it.isLetterOrDigit() }
                     ?.lowercaseChar()?.let { "$FOLDER_KATA_SANDI$it" }.orEmpty()
-                FOLDER_FRASA -> Bip39.firstWord(w.substringBefore('\n')).firstOrNull()
-                    ?.let { "$FOLDER_FRASA$it" }.orEmpty()
-                FOLDER_A2F, FOLDER_KREDENSIAL -> {
+                FOLDER_PHRS -> Bip39.firstWord(w.substringBefore('\n')).firstOrNull()
+                    ?.let { "$FOLDER_PHRS$it" }.orEmpty()
+                FOLDER_A2F, FOLDER_ENV -> {
                     val label = accountDomainLabelOf(w)
                     val letter = accountLetterOf(accountEmailOf(folder, w))
                     if (label.isEmpty()) "" else "${normalizeFolderPath(folder)}$label${letter ?: ""}"
@@ -919,7 +899,7 @@ class SettingsRepository(
             val parts = word.split('\n')
             val raw = when (normalizeFolderPath(folder)) {
                 FOLDER_A2F -> parts.getOrElse(0) { "" }
-                FOLDER_KREDENSIAL -> parts.getOrElse(2) { "" }
+                FOLDER_ENV -> parts.getOrElse(2) { "" }
                 else -> ""
             }
             return raw.trim()
@@ -944,7 +924,7 @@ class SettingsRepository(
          */
         fun mainDomainSortKey(entry: PersonalDictionaryEntry): String {
             val norm = normalizeFolderPath(entry.folder)
-            if (norm != FOLDER_A2F && norm != FOLDER_KREDENSIAL) return ""
+            if (norm != FOLDER_A2F && norm != FOLDER_ENV) return ""
             val domain = normalizeWebsiteDomain(entry.word.split('\n').getOrElse(1) { "" })
             if (domain.isEmpty()) return ""
             return mainDomainLabel(domain)
@@ -1012,7 +992,7 @@ class SettingsRepository(
         }
 
         /** Folder auto-pintasan: pintasan dibuat ulang saat entri ditambah atau diubah di sini. */
-        private val AUTO_SHORTCUT_FOLDERS = setOf(FOLDER_KATA_SANDI, FOLDER_FRASA, FOLDER_A2F, FOLDER_KREDENSIAL)
+        private val AUTO_SHORTCUT_FOLDERS = setOf(FOLDER_KATA_SANDI, FOLDER_PHRS, FOLDER_A2F, FOLDER_ENV)
 
         /** Folder dengan pintasan otomatis yang tidak bisa diedit langsung. */
         fun isShortcutLockedFolder(folder: String): Boolean = normalizeFolderPath(folder) in AUTO_SHORTCUT_FOLDERS
@@ -1020,7 +1000,7 @@ class SettingsRepository(
         /** Kunci pembanding duplikat. A2F dan env pakai email + website; entri lain pakai kata. */
         private fun duplicateKey(word: String, folder: String): String {
             val norm = normalizeFolderPath(folder)
-            if (norm == FOLDER_A2F || norm == FOLDER_KREDENSIAL) {
+            if (norm == FOLDER_A2F || norm == FOLDER_ENV) {
                 val parts = word.split('\n')
                 return "$norm:" + parts.getOrElse(0) { "" }.trim().lowercase(Locale.ROOT) + "\n" +
                     parts.getOrElse(1) { "" }.trim().lowercase(Locale.ROOT)
@@ -1039,8 +1019,8 @@ class SettingsRepository(
                 // A2F tidak pernah dicek duplikatnya (seed hanya bisa dibuka lewat Keystore), jadi tidak punya kunci.
                 FOLDER_A2F -> null
                 // Frasa dicek lewat isinya (terdekripsi), bukan judulnya.
-                FOLDER_FRASA -> frasaPhraseOf(entry)?.let { frasaPhraseKey(it) }
-                FOLDER_KATA_SANDI, FOLDER_KREDENSIAL -> entry.word.split('\n').firstOrNull()
+                FOLDER_PHRS -> frasaPhraseOf(entry)?.let { frasaPhraseKey(it) }
+                FOLDER_KATA_SANDI, FOLDER_ENV -> entry.word.split('\n').firstOrNull()
                     ?.trim()?.lowercase(Locale.ROOT)
                     ?.takeIf { it.isNotEmpty() }
                     ?.let { "$norm:kata:$it" }
@@ -1072,7 +1052,7 @@ class SettingsRepository(
         }
 
         /** Kunci duplikat frasa: frasa yang sama (tanpa peduli huruf dan spasi ganda) dianggap satu. */
-        internal fun frasaPhraseKey(phrase: String): String = "$FOLDER_FRASA:kata:" + Bip39.normalizePhrase(phrase)
+        internal fun frasaPhraseKey(phrase: String): String = "$FOLDER_PHRS:kata:" + Bip39.normalizePhrase(phrase)
 
         fun normalizeFolderPath(raw: String?): String {
             if (raw.isNullOrBlank()) return ""
@@ -1084,7 +1064,6 @@ class SettingsRepository(
             val lower = cleaned.lowercase(Locale.ROOT)
             // Hanya kode folder utama yang dikenali (tanpa memperhatikan huruf besar/kecil); nama lain tetap folder kustom.
             PRIMARY_FOLDERS.firstOrNull { it == lower }?.let { return it }
-            if (lower in FOLDER_DIHAPUS) return lower
             return cleaned
         }
 
@@ -1113,7 +1092,7 @@ class SettingsRepository(
         /**
          * Preserves ordered single-level folder list (no subfolders):
          * - 9 permanent primary folders pinned at top in exact order (kode folder):
-         *   totp, env, pwd, phrs, num, priv, snip, tmp. Folder gm dan web sudah dihapus dan tidak pernah masuk daftar.
+         *   totp, env, pwd, phrs, num, priv, snip, tmp.
          * - All other custom folders preserve existing order (newest-first on creation).
          */
         fun normalizeOrderedFolders(
@@ -1125,12 +1104,12 @@ class SettingsRepository(
 
             explicitFolders.forEach { raw ->
                 val norm = normalizeFolderPath(raw)
-                if (norm.isNotEmpty() && norm !in FOLDER_DIHAPUS) orderedAll.add(norm)
+                if (norm.isNotEmpty()) orderedAll.add(norm)
             }
             entries.forEach { entry ->
                 if (!entry.deleted && entry.folder.isNotBlank()) {
                     val norm = normalizeFolderPath(entry.folder)
-                    if (norm.isNotEmpty() && norm !in FOLDER_DIHAPUS) orderedAll.add(norm)
+                    if (norm.isNotEmpty()) orderedAll.add(norm)
                 }
             }
 

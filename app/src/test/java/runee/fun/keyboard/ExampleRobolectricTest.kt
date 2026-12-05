@@ -1543,12 +1543,12 @@ class ExampleRobolectricTest {
         val frasaBounds = composeRule.onNodeWithTag("folder_item_phrs").fetchSemanticsNode().boundsInRoot
         val pribadiBounds = composeRule.onNodeWithTag("folder_item_priv").fetchSemanticsNode().boundsInRoot
         val sandiBounds = composeRule.onNodeWithTag("folder_item_pwd").fetchSemanticsNode().boundsInRoot
-        val kredBounds = composeRule.onNodeWithTag("folder_item_env").fetchSemanticsNode().boundsInRoot
+        val envBounds = composeRule.onNodeWithTag("folder_item_env").fetchSemanticsNode().boundsInRoot
         val balasanBounds = composeRule.onNodeWithTag("folder_item_snip").fetchSemanticsNode().boundsInRoot
         val kerjaBounds = composeRule.onNodeWithTag("folder_item_Kerja").fetchSemanticsNode().boundsInRoot
         val rootEntryBounds = composeRule.onNodeWithTag("dictionary_item_e_root").fetchSemanticsNode().boundsInRoot
 
-        assertTrue("env must be above pwd", kredBounds.bottom <= sandiBounds.top + 1f)
+        assertTrue("env must be above pwd", envBounds.bottom <= sandiBounds.top + 1f)
         assertTrue("pwd must be above phrs", sandiBounds.bottom <= frasaBounds.top + 1f)
         assertTrue("phrs must be above num", frasaBounds.bottom <= nomorBounds.top + 1f)
         assertTrue("num must be above priv", nomorBounds.bottom <= pribadiBounds.top + 1f)
