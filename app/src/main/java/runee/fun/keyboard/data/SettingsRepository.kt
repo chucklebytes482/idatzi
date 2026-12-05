@@ -25,7 +25,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
@@ -59,18 +58,6 @@ class SettingsRepository(
 
         val DICTIONARY_JSON = stringPreferencesKey("dictionary_json")
         val FOLDERS_JSON = stringPreferencesKey("dictionary_folders_json")
-        val FOLDER_RENAME_V2_DONE = booleanPreferencesKey("folder_rename_v2_done")
-        val NUM_SHORTCUT_CLEARED_V1 = booleanPreferencesKey("num_shortcut_cleared_v1")
-        val A2F_SHORTCUT_V3_DONE = booleanPreferencesKey("a2f_shortcut_v3_done")
-        val KRED_DOMAIN_V4_DONE = booleanPreferencesKey("kred_domain_v4_done")
-        val GM_RETIRED_V5_DONE = booleanPreferencesKey("gm_retired_v5_done")
-        val SHORTCUT_LABEL_V6_DONE = booleanPreferencesKey("shortcut_label_v6_done")
-        val PW_SHARED_SHORTCUT_V7_DONE = booleanPreferencesKey("pw_shared_shortcut_v7_done")
-        val FRASA_V8_DONE = booleanPreferencesKey("frasa_v8_done")
-        val A2F_EMAIL_V9_DONE = booleanPreferencesKey("a2f_email_v9_done")
-        val KRED_LETTER_V10_DONE = booleanPreferencesKey("kred_letter_v10_done")
-        val WEB_RETIRED_V11_DONE = booleanPreferencesKey("web_retired_v11_done")
-        val PERSONALITY_JSON = stringPreferencesKey("suggestion_personality_json")
         val CLIPBOARD_REVISION = longPreferencesKey("clipboard_revision")
         val DISMISSED_CLIPBOARD_ID = stringPreferencesKey("dismissed_clipboard_id")
         val DISMISSED_CLIPBOARD_SIGNATURE = stringPreferencesKey("dismissed_clipboard_signature")
@@ -104,10 +91,6 @@ class SettingsRepository(
         .distinctUntilChanged()
 
     val dictionaryFlow: Flow<List<PersonalDictionaryEntry>> = dataStore.data
-        .onEach { prefs ->
-            if (prefs[Keys.FOLDER_RENAME_V2_DONE] != true) migrateFolderNamesV2()
-            if (prefs[Keys.NUM_SHORTCUT_CLEARED_V1] != true) clearNumShortcutsV1()
-        }
         .map { prefs -> prefs[Keys.DICTIONARY_JSON] }
         .distinctUntilChanged()
         .map { raw ->
@@ -169,60 +152,6 @@ class SettingsRepository(
     suspend fun getCurrentFolders(): List<String> = foldersFlow.first()
 
     suspend fun getCurrentSyncLocalState(): SyncLocalState = syncLocalStateFlow.first()
-
-    /** Sekali jalan: folder num tidak punya pintasan otomatis, jadi pintasan num otomatis yang lama dikosongkan. */
-    private suspend fun clearNumShortcutsV1() {
-        val now = System.currentTimeMillis()
-        dataStore.edit { prefs ->
-            if (prefs[Keys.NUM_SHORTCUT_CLEARED_V1] == true) return@edit
-            val raw = prefs[Keys.DICTIONARY_JSON]
-            if (!raw.isNullOrBlank()) {
-                val list = parseDictionaryList(raw)
-                var changed = 0
-                val updated = list.map { e ->
-                    if (!e.deleted && normalizeFolderPath(e.folder) == FOLDER_NOMOR && e.shortcut.isNotEmpty()) {
-                        changed++
-                        e.copy(shortcut = "", updatedAtMillis = now)
-                    } else e
-                }
-                if (changed > 0) {
-                    prefs[Keys.DICTIONARY_JSON] = dictListAdapter.toJson(updated)
-                    prefs[Keys.PENDING_CHANGES] = true
-                }
-            }
-            prefs[Keys.NUM_SHORTCUT_CLEARED_V1] = true
-        }
-    }
-
-    /**
-     * Sekali jalan: ganti nama folder tersimpan ke kode pendek, buat ulang pintasan otomatis,
-     * dan tandai entri yang berubah (updatedAtMillis baru) supaya ikut sync.
-     * Folder kustom yang bentrok dengan nama baru tidak digabung otomatis; hanya dicatat di log.
-     */
-    private suspend fun migrateFolderNamesV2() {
-        val now = System.currentTimeMillis()
-        dataStore.edit { prefs ->
-            if (prefs[Keys.FOLDER_RENAME_V2_DONE] == true) return@edit
-            val rawList: List<PersonalDictionaryEntry> = prefs[Keys.DICTIONARY_JSON]?.takeIf { it.isNotBlank() }
-                ?.let { runCatching { dictListAdapter.fromJson(it) }.getOrNull() }
-                .orEmpty()
-            val rawFolders = parseFolderList(prefs[Keys.FOLDERS_JSON])
-            val clashes = customFoldersClashingWithPrimary(rawFolders + rawList.map { it.folder })
-            if (clashes.isNotEmpty()) {
-                android.util.Log.w("SettingsRepository", "Folder kustom bentrok dengan folder utama baru: $clashes")
-            }
-            val migrated = rawList.map { e ->
-                val norm = normalizeFolderPath(e.folder)
-                if (norm == e.folder) e else e.copy(folder = norm, updatedAtMillis = now)
-            }.toMutableList()
-            regenerateAutoShortcutsIn(migrated, now)
-            val changedCount = migrated.indices.count { migrated[it] != rawList[it] }
-            if (rawList.isNotEmpty()) prefs[Keys.DICTIONARY_JSON] = dictListAdapter.toJson(migrated)
-            prefs[Keys.FOLDERS_JSON] = stringListAdapter.toJson(normalizeOrderedFolders(rawFolders, migrated))
-            if (changedCount > 0) prefs[Keys.PENDING_CHANGES] = true
-            prefs[Keys.FOLDER_RENAME_V2_DONE] = true
-        }
-    }
 
     private fun parseDictionaryList(raw: String?): List<PersonalDictionaryEntry> {
         val list = if (raw.isNullOrBlank()) {
@@ -706,13 +635,6 @@ class SettingsRepository(
         return normalizedEntries to normalizedFolders
     }
 
-    /** Hapus sisa data kebiasaan kata lama (JSON personality di DataStore). Fitur ini sudah dihapus; ini pembersihan satu kali. */
-    suspend fun dropLegacyPersonality() {
-        runCatching {
-            dataStore.edit { prefs -> prefs.remove(Keys.PERSONALITY_JSON) }
-        }
-    }
-
     suspend fun addClipboardText(text: String): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val (start, end) = TextChunker.trimmedBounds(text)
@@ -1066,13 +988,6 @@ class SettingsRepository(
             PRIMARY_FOLDERS.firstOrNull { it == lower }?.let { return it }
             return cleaned
         }
-
-        /** Folder kustom yang namanya sama dengan folder utama baru (tanpa memperhatikan huruf besar/kecil). Dipakai migrasi untuk laporan. */
-        fun customFoldersClashingWithPrimary(rawFolders: Collection<String>): Set<String> =
-            rawFolders.asSequence()
-                .map { it.trim() }
-                .filter { it.isNotEmpty() && it.lowercase(Locale.ROOT) in PRIMARY_FOLDERS }
-                .toSet()
 
         fun isSameOrDescendantFolder(path: String, parent: String): Boolean {
             val normPath = normalizeFolderPath(path)

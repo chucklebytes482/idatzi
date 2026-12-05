@@ -15,7 +15,7 @@ internal data class VxencBackupPayload(
     val entries: List<PortableBackupEntry>
 ) {
     fun encode(): String = JSONObject()
-        .put("format", FORMAT).put("schemaVersion", 1).put("updatedAtMillis", updatedAtMillis)
+        .put("format", FORMAT).put("updatedAtMillis", updatedAtMillis)
         .put("folders", JSONArray(folders))
         .put("entries", JSONArray(entries.sortedBy { it.entry.id }.map { it.toJson() }))
         .toString()
@@ -28,7 +28,7 @@ internal data class VxencBackupPayload(
                 val parser = JSONTokener(json)
                 val root = parser.nextValue() as JSONObject
                 require(parser.nextClean() == '\u0000')
-                require(root.get("format") == FORMAT && root.get("schemaVersion") == 1)
+                require(root.get("format") == FORMAT)
                 val folders = root.getJSONArray("folders").let { array ->
                     (0 until array.length()).map { array.get(it) as String }
                 }

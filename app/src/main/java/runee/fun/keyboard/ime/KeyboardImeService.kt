@@ -110,12 +110,6 @@ class KeyboardImeService : InputMethodService() {
         clipboardManager?.addPrimaryClipChangedListener(clipListener)
 
         controller = KeyboardController(target = target)
-        // Penghitung tap A2F yang dulu di SQLite sudah dihapus: buang file database lamanya sekali.
-        serviceScope.launch(Dispatchers.IO) { applicationContext.deleteDatabase("keyboard_entry_usage.db") }
-        serviceScope.launch {
-            settingsRepository.dropLegacyPersonality()
-        }
-
         serviceScope.launch {
             settingsRepository.settingsFlow.collectLatest { settings ->
                 val floatingChanged = latestSettings.floatingModeEnabled != settings.floatingModeEnabled

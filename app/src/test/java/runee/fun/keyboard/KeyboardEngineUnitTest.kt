@@ -787,7 +787,7 @@ class KeyboardEngineUnitTest {
     fun settingsRepository_normalizeFolderPathFlattensSubfoldersAndCanonicalizesPrimaryFolders() {
         assertEquals("Kerja CS", SettingsRepository.normalizeFolderPath("Kerja/CS"))
         assertEquals("Kerja CS", SettingsRepository.normalizeFolderPath("  Kerja \\ CS  "))
-        assertEquals("gm", SettingsRepository.normalizeFolderPath("GM"))
+        assertEquals("GM", SettingsRepository.normalizeFolderPath("GM"))
         assertEquals("num", SettingsRepository.normalizeFolderPath("Num"))
         assertEquals("pwd", SettingsRepository.normalizeFolderPath("pwd"))
         assertEquals("snip", SettingsRepository.normalizeFolderPath("snip"))
