@@ -109,11 +109,8 @@ class KeyboardImeService : InputMethodService() {
         clipboardManager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboardManager?.addPrimaryClipChangedListener(clipListener)
 
-        val typedWords = runee.`fun`.keyboard.data.TypedWordStore.get(applicationContext)
         val entryUsage = runee.`fun`.keyboard.data.EntryUsageStore.get(applicationContext)
         controller = KeyboardController(target = target).apply {
-            typedWordSuggester = { prefix -> typedWords.suggestPrefix(prefix) }
-            onTypedWordCompleted = { word -> typedWords.recordAsync(word) }
             entryUsageReader = { id -> entryUsage.usesOf(id) }
             onA2fEntryUsed = { id -> entryUsage.record(id) }
         }

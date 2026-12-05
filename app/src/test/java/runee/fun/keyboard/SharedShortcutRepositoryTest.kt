@@ -71,4 +71,70 @@ class SharedShortcutRepositoryTest {
         val account = repository.dictionaryFlow.first().single { it.id == "aut-1" }
         assertEquals("user@example.test\nold.example", account.word)
     }
+
+    @Test
+    fun newPasswordEntryNeedsAtLeastTenCharacters() = runTest {
+        val dir = temporaryFolder.newFolder()
+        val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) {
+            dir.resolve("dictionary.preferences_pb")
+        }
+        val repository = SettingsRepository(dataStore)
+        try {
+            repository.upsertDictionaryEntry("abcdefghi", "", "id-ID", folder = "pw")
+            fail("Kata sandi 9 karakter seharusnya ditolak")
+        } catch (_: IllegalArgumentException) {
+        }
+        assertTrue(repository.dictionaryFlow.first().none { it.folder == "pw" })
+
+        repository.upsertDictionaryEntry("abcdefghij", "", "id-ID", folder = "pw")
+        val saved = repository.dictionaryFlow.first().single { it.folder == "pw" }
+        assertEquals("abcdefghij", saved.word)
+    }
+
+    @Test
+    fun newNumberEntryNeedsAtLeastTenDigits() = runTest {
+        val dir = temporaryFolder.newFolder()
+        val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) {
+            dir.resolve("dictionary.preferences_pb")
+        }
+        val repository = SettingsRepository(dataStore)
+        try {
+            repository.upsertDictionaryEntry("081234567", "", "id-ID", folder = "num")
+            fail("Nomor 9 digit seharusnya ditolak")
+        } catch (_: IllegalArgumentException) {
+        }
+        assertTrue(repository.dictionaryFlow.first().none { it.folder == "num" })
+
+        repository.upsertDictionaryEntry("0812-3456-78", "", "id-ID", folder = "num")
+        val saved = repository.dictionaryFlow.first().single { it.folder == "num" }
+        assertEquals("0812-3456-78", saved.word)
+    }
+
+    @Test
+    fun siteEntryMustLookLikeUrl() = runTest {
+        val dir = temporaryFolder.newFolder()
+        val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) {
+            dir.resolve("dictionary.preferences_pb")
+        }
+        val repository = SettingsRepository(dataStore)
+        for (bad in listOf("kuramanime", "ab.ing", "ab.kuramanime.ing", "v20.k")) {
+            try {
+                repository.upsertDictionaryEntry(bad, "", "id-ID", folder = "site")
+                fail("Entri site \"$bad\" seharusnya ditolak")
+            } catch (_: IllegalArgumentException) {
+            }
+        }
+        assertTrue(repository.dictionaryFlow.first().none { it.folder == "site" })
+
+        repository.upsertDictionaryEntry(
+            "https://www.v20.kuramanime.ing/quick/ongoing?order_by=updated", "", "id-ID", folder = "site"
+        )
+        repository.upsertDictionaryEntry("runee.fun.site/", "", "id-ID", folder = "site")
+        repository.upsertDictionaryEntry("v20.kuramanime.", "", "id-ID", folder = "site")
+        val saved = repository.dictionaryFlow.first().filter { it.folder == "site" }.map { it.word }.toSet()
+        assertEquals(
+            setOf("v20.kuramanime.ing/quick/ongoing?order_by=updated", "runee.fun.site", "v20.kuramanime"),
+            saved
+        )
+    }
 }

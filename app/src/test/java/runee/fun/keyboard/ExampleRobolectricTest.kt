@@ -934,38 +934,20 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun settingsRepository_addClipboardText_autoSavesNumbersButNeverGmail() = runTest {
+    fun settingsRepository_addClipboardText_neverAutoSavesNumbersOrGmail() = runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val repo = SettingsRepository(context)
 
         repo.addClipboardText("penggunapanjang2026@gmail.com")
-        repo.addClipboardText("0812345678")
-        repo.addClipboardText("1234567890123")
-        repo.addClipboardText("+14155551234")
         repo.addClipboardText("081234567890")
         repo.addClipboardText("6281234567891")
         repo.addClipboardText("+6281234567892")
 
+        // Nomor dan email dari clipboard tidak lagi disimpan otomatis ke kamus.
         val dictAfter = repo.getCurrentDictionary()
-        // Gmail dari clipboard tidak disimpan lagi.
         assertTrue(dictAfter.none { !it.deleted && it.word.endsWith("@gmail.com") })
-        assertTrue(dictAfter.none { it.word == "0812345678" })
-        assertTrue(dictAfter.none { it.word == "1234567890123" })
-        assertTrue(dictAfter.none { it.word == "+14155551234" })
-
-        val nomor08 = dictAfter.firstOrNull { !it.deleted && it.word == "081234567890" }
-        val nomor62 = dictAfter.firstOrNull { !it.deleted && it.word == "6281234567891" }
-        val nomorPlus62 = dictAfter.firstOrNull { !it.deleted && it.word == "+6281234567892" }
-        assertNotNull(nomor08)
-        assertNotNull(nomor62)
-        assertNotNull(nomorPlus62)
-        assertEquals(SettingsRepository.FOLDER_NOMOR, nomor08?.folder)
-        assertEquals(SettingsRepository.FOLDER_NOMOR, nomor62?.folder)
-        assertEquals(SettingsRepository.FOLDER_NOMOR, nomorPlus62?.folder)
-        assertEquals(1, dictAfter.count { !it.deleted && it.word == "081234567890" })
-        val foldersAfter = repo.getCurrentFolders()
-        assertFalse(foldersAfter.contains("gm"))
-        assertTrue(foldersAfter.contains(SettingsRepository.FOLDER_NOMOR))
+        assertTrue(dictAfter.none { !it.deleted && it.folder == SettingsRepository.FOLDER_NOMOR })
+        assertTrue(dictAfter.none { !it.deleted && it.word == "081234567890" })
     }
 
     @Test

@@ -7,6 +7,7 @@ import runee.`fun`.keyboard.data.FontStyleConverter
 import runee.`fun`.keyboard.data.SettingsRepository
 import runee.`fun`.keyboard.ime.KeyboardController
 import runee.`fun`.keyboard.ime.ShiftState
+import runee.`fun`.keyboard.ime.suggestionChipLines
 import runee.`fun`.keyboard.ime.TextFieldImeTarget
 import runee.`fun`.keyboard.model.KeyboardSettings
 import runee.`fun`.keyboard.model.PersonalDictionaryEntry
@@ -61,7 +62,7 @@ class KeyboardEngineUnitTest {
         )
         assertTrue(defaultEmptyResult.suggestions.isEmpty())
 
-        // Saran kata dari kamus pribadi baru muncul dari 3 huruf.
+        // Saran kata dari kamus pribadi baru muncul dari 5 huruf.
         val twoLetterResult = DictionaryEngine.getSuggestions(
             currentWord = "Ha",
             previousWord = "",
@@ -71,7 +72,7 @@ class KeyboardEngineUnitTest {
         assertFalse(twoLetterResult.suggestions.contains("Hari ini cerah"))
 
         val prefixResult = DictionaryEngine.getSuggestions(
-            currentWord = "Hal",
+            currentWord = "Halo s",
             previousWord = "",
             personalEntries = multiEntries
         )
@@ -269,35 +270,7 @@ class KeyboardEngineUnitTest {
     }
 
     @Test
-    fun settingsRepository_extractAutoSavableEntries_onlyNumbersAreAutoSaved() {
-        // Alamat @gmail.com tidak lagi disimpan otomatis (folder gm dihapus).
-        assertEquals(emptyList<String>(), SettingsRepository.extractAutoSavableEntries("pendek@gmail.com"))
-        assertEquals(emptyList<String>(), SettingsRepository.extractAutoSavableEntries("alamatemailsuper@gmail.com"))
-        assertEquals(emptyList<String>(), SettingsRepository.extractAutoSavableEntries("user123456789012@gmail.com"))
-        // Angka di dalam alamat email tetap tidak dianggap nomor.
-        assertEquals(emptyList<String>(), SettingsRepository.extractAutoSavableEntries("08123456789@gmail.com"))
-
-        // Numbers: must start with +62, 62, or 08 AND have 11+ digits; other prefixes or <11 digits ignored
-        assertEquals(emptyList<String>(), SettingsRepository.extractAutoSavableEntries("0812345678"))
-        assertEquals(emptyList<String>(), SettingsRepository.extractAutoSavableEntries("123456789012"))
-        assertEquals(emptyList<String>(), SettingsRepository.extractAutoSavableEntries("0215551234567"))
-        assertEquals(emptyList<String>(), SettingsRepository.extractAutoSavableEntries("+14155551234"))
-        assertEquals(
-            listOf("08123456789"),
-            SettingsRepository.extractAutoSavableEntries("08123456789")
-        )
-        assertEquals(
-            listOf("628123456789"),
-            SettingsRepository.extractAutoSavableEntries("Nomor WA: 628123456789")
-        )
-        assertEquals(
-            listOf("+6281234567890"),
-            SettingsRepository.extractAutoSavableEntries("Hubungi +6281234567890 segera")
-        )
-    }
-
-    @Test
-    fun keyboardController_suggestsAutoSavedNumberAndDictionaryWordOnPrefix() {
+    fun keyboardController_suggestsSavedNumberAndDictionaryWordOnPrefix() {
         var tf = TextFieldValue("")
         val settings = KeyboardSettings()
         val entries = listOf(
@@ -311,7 +284,7 @@ class KeyboardEngineUnitTest {
             )
         )
 
-        "0812".forEach { controller.onCharacterTap(it.toString(), settings, entries) }
+        "08123".forEach { controller.onCharacterTap(it.toString(), settings, entries) }
         assertTrue(controller.suggestions.contains("081234567890"))
 
         tf = TextFieldValue("")
@@ -512,9 +485,11 @@ class KeyboardEngineUnitTest {
         // Mixed-case & rapid progressive prefix lookups hit matching first-char buckets reliably
         assertEquals("Keyboard Cepat", DictionaryEngine.getSuggestions("KC", "", personal).primaryAutoCorrect)
         assertFalse(DictionaryEngine.getSuggestions("Ka", "", personal).suggestions.contains("Kantor Pusat"))
-        assertTrue(DictionaryEngine.getSuggestions("Kan", "", personal).suggestions.contains("Kantor Pusat"))
-        assertTrue(DictionaryEngine.getSuggestions("kan", "", personal).suggestions.contains("Kantor Pusat"))
+        assertTrue(DictionaryEngine.getSuggestions("Kanto", "", personal).suggestions.contains("Kantor Pusat"))
+        assertTrue(DictionaryEngine.getSuggestions("kanto", "", personal).suggestions.contains("Kantor Pusat"))
         // Built-in words like "informasi" / "schedule" and unknown tokens "xzq" must NOT appear
+        // Di bawah 5 huruf belum ada saran kata dari kamus pribadi
+        assertFalse(DictionaryEngine.getSuggestions("Kan", "", personal).suggestions.contains("Kantor Pusat"))
         assertTrue(DictionaryEngine.getSuggestions("info", "", personal).suggestions.isEmpty())
         assertTrue(DictionaryEngine.getSuggestions("sche", "", personal).suggestions.isEmpty())
         assertTrue(DictionaryEngine.getSuggestions("xzq", "", personal).suggestions.isEmpty())
@@ -666,9 +641,7 @@ class KeyboardEngineUnitTest {
             controller.onSuggestionTap("perjalanan", settings, personal)
             controller.onSpaceTap(settings, personal)
         }
-        controller.onCharacterTap("p", settings, personal)
-        controller.onCharacterTap("e", settings, personal)
-        controller.onCharacterTap("r", settings, personal)
+        "perjal".forEach { controller.onCharacterTap(it.toString(), settings, personal) }
         assertTrue(controller.suggestions.contains("perjalanan"))
     }
 
@@ -691,6 +664,33 @@ class KeyboardEngineUnitTest {
     }
 
     @Test
+    fun typingNumWithLastDigit_filtersNumEntriesByLastDigit() {
+        val entries = listOf(
+            PersonalDictionaryEntry(id = "n1", word = "081111111123", folder = "num", updatedAtMillis = 10L),
+            PersonalDictionaryEntry(id = "n2", word = "+62 812-3456-7123", folder = "num", updatedAtMillis = 30L),
+            PersonalDictionaryEntry(id = "n3", word = "0812345678999", folder = "num", updatedAtMillis = 20L),
+            PersonalDictionaryEntry(id = "n4", word = "081234567123", folder = "num", updatedAtMillis = 25L, deleted = true),
+            PersonalDictionaryEntry(id = "n5", word = "085714513616", folder = "num", updatedAtMillis = 35L),
+            PersonalDictionaryEntry(id = "k1", word = "081444444123", folder = "Kerja", updatedAtMillis = 40L)
+        )
+        assertEquals(
+            listOf("+62 812-3456-7123", "081111111123"),
+            DictionaryEngine.findFolderEntryWords("num3", entries)
+        )
+        assertEquals(
+            listOf("+62 812-3456-7123", "081111111123"),
+            DictionaryEngine.findFolderEntryWords("NUM3", entries)
+        )
+        assertEquals(listOf("085714513616"), DictionaryEngine.findFolderEntryWords("num6", entries))
+        assertEquals(listOf("0812345678999"), DictionaryEngine.findFolderEntryWords("num9", entries))
+        assertTrue(DictionaryEngine.findFolderEntryWords("num0", entries).isEmpty())
+        // Hanya tepat 1 digit yang memicu pintasan.
+        assertTrue(DictionaryEngine.findFolderEntryWords("num36", entries).isEmpty())
+        assertTrue(DictionaryEngine.findFolderEntryWords("num123", entries).isEmpty())
+        assertTrue(DictionaryEngine.findFolderEntryWords("num1a", entries).isEmpty())
+    }
+
+    @Test
     fun folderedPersonalDictionaryEntries_remainActiveForShortcutsAndPrefixSuggestions() {
         val folderedEntries = listOf(
             PersonalDictionaryEntry(id = "f1", word = "CS siap membantu kakak!", shortcut = "csok", folder = "Kerja", updatedAtMillis = 10L),
@@ -705,7 +705,7 @@ class KeyboardEngineUnitTest {
             DictionaryEngine.getSuggestions("csres", "", folderedEntries).suggestions.contains("csresmi2026@gmail.com")
         )
         assertTrue(
-            DictionaryEngine.getSuggestions("0812", "", folderedEntries).suggestions.contains("081234567890")
+            DictionaryEngine.getSuggestions("08123", "", folderedEntries).suggestions.contains("081234567890")
         )
         // Deleted personal entries are excluded
         val deletedOnly = listOf(
@@ -780,7 +780,7 @@ class KeyboardEngineUnitTest {
         // Tidak sedang mengetik: saran kosong.
         assertTrue(idleSuggestions.isEmpty())
 
-        // Dua huruf belum memunculkan saran kata dari kamus pribadi.
+        // Dua huruf belum memunculkan saran kata dari kamus pribadi (minimal 5 huruf).
         val twoLetterSuggestions = DictionaryEngine.getSuggestions(
             currentWord = "Ka",
             previousWord = "",
@@ -792,7 +792,7 @@ class KeyboardEngineUnitTest {
         assertFalse(twoLetterSuggestions.contains("Katalog promo"))
 
         val prefixSuggestions = DictionaryEngine.getSuggestions(
-            currentWord = "Kan",
+            currentWord = "Kanto",
             previousWord = "",
             personalEntries = entries,
             personality = emptyMap(),
@@ -980,5 +980,114 @@ class KeyboardEngineUnitTest {
         // Shift cepat setelah huruf pertama harus Shift biasa, bukan Caps Lock.
         controller.onShiftTap()
         assertEquals(ShiftState.SHIFTED, controller.shiftState)
+    }
+
+    private val siteEntry = PersonalDictionaryEntry(
+        id = "site1",
+        word = "v20.kuramanime.ing/quick/ongoing?order_by=updated",
+        folder = SettingsRepository.FOLDER_SITUS,
+        updatedAtMillis = 1L
+    )
+
+    @Test
+    fun siteFolder_tokenAfterDotOrSlashSuggestsEntryWithoutDuplicatingTypedText() {
+        val entries = listOf(siteEntry)
+        val full = siteEntry.word
+        val kur = DictionaryEngine.findSiteTokenChoices("kuram", entries)
+        assertEquals(listOf(full), kur.map { it.word })
+        assertEquals(listOf(full), kur.map { it.insertText })
+        assertTrue(kur.all { it.siteEntry })
+        assertEquals(
+            listOf(full),
+            DictionaryEngine.findSiteTokenChoices("quick", entries).map { it.insertText }
+        )
+        assertEquals(
+            listOf(full),
+            DictionaryEngine.findSiteTokenChoices("updat", entries).map { it.insertText }
+        )
+        // Minimal 5 karakter, awalan lebih panjang juga cocok.
+        assertEquals(
+            listOf(full),
+            DictionaryEngine.findSiteTokenChoices("kurama", entries).map { it.insertText }
+        )
+        assertTrue(DictionaryEngine.findSiteTokenChoices("kura", entries).isEmpty())
+    }
+
+    @Test
+    fun siteFolder_typedSiteSpanLengthCountsTypedTextThatStartsAnEntryAtTokenBoundary() {
+        val full = siteEntry.word
+        assertEquals(4, DictionaryEngine.typedSiteSpanLength("v20.", full))
+        assertEquals(7, DictionaryEngine.typedSiteSpanLength("v20.kur", full))
+        assertEquals(0, DictionaryEngine.typedSiteSpanLength("", full))
+        assertEquals(4, DictionaryEngine.typedSiteSpanLength("x.v20.", full))
+        assertEquals(0, DictionaryEngine.typedSiteSpanLength("abv20.", full))
+        assertEquals(0, DictionaryEngine.typedSiteSpanLength("www.", full))
+    }
+
+    @Test
+    fun siteFolder_dotAfterFiveCharTokenSuggestsEntryAndReplacesTypedDot() {
+        val konsol = siteEntry.copy(id = "dc1", word = "konsol.alibabacloud.com")
+        val entries = listOf(siteEntry, konsol)
+        assertEquals(listOf(konsol.word), DictionaryEngine.findSiteDotChoices("konsol.", entries).map { it.insertText })
+        assertEquals(listOf(konsol.word), DictionaryEngine.findSiteDotChoices("buka x.konsol.", entries).map { it.insertText })
+        assertEquals(7, DictionaryEngine.typedSiteSpanLength("konsol.", konsol.word))
+        assertEquals(7, DictionaryEngine.typedSiteSpanLength("x.konsol.", konsol.word))
+        // Token kurang dari 5 karakter tidak cukup; entri tanpa "konsol." tidak cocok.
+        assertTrue(DictionaryEngine.findSiteDotChoices("kons.", entries).isEmpty())
+        assertTrue(DictionaryEngine.findSiteDotChoices("konsol", entries).isEmpty())
+        assertTrue(DictionaryEngine.findSiteDotChoices("xyzab.", entries).isEmpty())
+    }
+
+    @Test
+    fun siteFolder_firstTokenUsesWholeWordSuggestionAndShortInputIsIgnored() {
+        val entries = listOf(siteEntry)
+        // Kata pertama ditangani saran kata biasa (awalan utuh), bukan jalur token.
+        assertTrue(DictionaryEngine.findSiteTokenChoices("v20", entries).isEmpty())
+        assertTrue(DictionaryEngine.getSuggestions("v20.ku", "", entries).suggestions.contains(siteEntry.word))
+        // Token setelah titik mulai dari 5 karakter; kurang dari itu tidak menampilkan apa pun.
+        assertEquals(listOf(siteEntry.word), DictionaryEngine.findSiteTokenChoices("kuram", entries).map { it.insertText })
+        assertTrue(DictionaryEngine.findSiteTokenChoices("kura", entries).isEmpty())
+        assertTrue(DictionaryEngine.findSiteTokenChoices("k", entries).isEmpty())
+    }
+
+    @Test
+    fun nonSiteFolder_isNotTokenIndexed() {
+        val entry = siteEntry.copy(id = "p1", folder = SettingsRepository.FOLDER_PRIBADI)
+        assertTrue(DictionaryEngine.findSiteTokenChoices("kuram", listOf(entry)).isEmpty())
+    }
+
+    @Test
+    fun siteFolder_typingAfterDotShowsEntryAndTapInsertsTail() {
+        var tf = TextFieldValue("")
+        val settings = KeyboardSettings()
+        val entries = listOf(siteEntry)
+        val controller = KeyboardController(
+            TextFieldImeTarget(getValue = { tf }, setValue = { tf = it })
+        )
+
+        "v20.kuram".forEach { controller.onCharacterTap(it.toString(), settings, entries) }
+        assertEquals(listOf(siteEntry.word), controller.folderSuggestions)
+
+        controller.onFolderWordTap(controller.folderSuggestions.first(), settings, entries)
+        assertEquals(siteEntry.word, tf.text)
+    }
+
+    @Test
+    fun suggestionChipLines_maxFifteenCharsPerLine() {
+        // Sampai 15 karakter: satu baris.
+        assertEquals(listOf("kuramanime"), suggestionChipLines("kuramanime"))
+        assertEquals(listOf("123456789012345"), suggestionChipLines("123456789012345"))
+        // 16 sampai 30 karakter: dua baris, tanpa terpotong.
+        assertEquals(listOf("123456789012345", "67890"), suggestionChipLines("12345678901234567890"))
+        assertEquals(listOf("abcdefghijklmno", "pqrs"), suggestionChipLines("abcdefghijklmnopqrs"))
+        assertEquals(
+            listOf("abcdefghijklmno", "pqrstuvwxyzABCD"),
+            suggestionChipLines("abcdefghijklmnopqrstuvwxyzABCD")
+        )
+        // Lebih dari 30: 14 karakter awal + "…" di baris atas, 15 karakter akhir di baris bawah.
+        assertEquals(
+            listOf("v20.kuramanime…", "rder_by=updated"),
+            suggestionChipLines("v20.kuramanime.ing/quick/ongoing?order_by=updated")
+        )
     }
 }

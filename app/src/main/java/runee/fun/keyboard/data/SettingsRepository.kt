@@ -580,6 +580,19 @@ class SettingsRepository(
                 // Folder site: awalan https://, http://, www. dibuang.
                 wordStored = if (targetFolder == FOLDER_SITUS) stripSitePrefix(trimmedWord) else trimmedWord
                 require(wordStored.isNotEmpty()) { KeyboardApp.getString(R.string.err_word_required) }
+                if (targetFolder == FOLDER_KATA_SANDI && existing == null) {
+                    require(wordStored.codePointCount(0, wordStored.length) >= MIN_KATA_SANDI_CHARS) {
+                        KeyboardApp.getString(R.string.err_password_min, MIN_KATA_SANDI_CHARS)
+                    }
+                }
+                if (targetFolder == FOLDER_NOMOR && existing?.let { normalizeFolderPath(it.folder) } != FOLDER_NOMOR) {
+                    require(wordStored.count { it.isDigit() } >= MIN_NOMOR_DIGITS) {
+                        KeyboardApp.getString(R.string.err_number_min, MIN_NOMOR_DIGITS)
+                    }
+                }
+                if (targetFolder == FOLDER_SITUS && (existing == null || wordStored != existing.word)) {
+                    require(isSiteUrl(wordStored)) { KeyboardApp.getString(R.string.err_site_not_url) }
+                }
             }
 
             // Filter duplikat: entri baru (atau kata yang diubah) tidak boleh sama dengan entri aktif.
@@ -939,7 +952,6 @@ class SettingsRepository(
             val now = System.currentTimeMillis()
             val saved = clipboardStore.saveClipboardText(text, now) ?: return@runCatching
             val newSignature = saved.dismissSignature()
-            val autoEntries = extractAutoSavableCategorizedEntries(text)
             dataStore.edit { prefs ->
                 prefs[Keys.CLIPBOARD_REVISION] = (prefs[Keys.CLIPBOARD_REVISION] ?: 0L) + 1L
                 val dismissedSig = prefs[Keys.DISMISSED_CLIPBOARD_SIGNATURE]
@@ -948,48 +960,6 @@ class SettingsRepository(
                     prefs.remove(Keys.DISMISSED_CLIPBOARD_SIGNATURE)
                 } else {
                     prefs[Keys.DISMISSED_CLIPBOARD_ID] = saved.id
-                }
-
-                if (autoEntries.isNotEmpty()) {
-                    val currentDict = parseDictionaryList(prefs[Keys.DICTIONARY_JSON])
-                    val existingActiveWords = currentDict
-                        .filter { !it.deleted }
-                        .map { it.word.trim().lowercase(Locale.ROOT) }
-                        .toMutableSet()
-                    val addedEntries = mutableListOf<PersonalDictionaryEntry>()
-                    val newAutoFolders = linkedSetOf<String>()
-                    for (candidate in autoEntries) {
-                        val cleanWord = candidate.word.trim()
-                        val key = cleanWord.lowercase(Locale.ROOT)
-                        if (key.isNotEmpty() && existingActiveWords.add(key)) {
-                            val targetFolder = normalizeFolderPath(candidate.folder)
-                            if (targetFolder.isNotEmpty()) {
-                                newAutoFolders.add(targetFolder)
-                            }
-                            addedEntries.add(
-                                PersonalDictionaryEntry(
-                                    id = "auto_${UUID.randomUUID().toString().take(8)}",
-                                    word = cleanWord,
-                                    shortcut = "",
-                                    folder = targetFolder,
-                                    language = KeyboardLanguage.INDONESIAN.code,
-                                    updatedAtMillis = now,
-                                    deleted = false
-                                )
-                            )
-                        }
-                    }
-                    if (addedEntries.isNotEmpty()) {
-                        val combinedDict = currentDict + addedEntries
-                        prefs[Keys.DICTIONARY_JSON] = dictListAdapter.toJson(combinedDict)
-                        val updatedFolders = prependFoldersToStorage(
-                            existingFolders = parseFolderList(prefs[Keys.FOLDERS_JSON]),
-                            newFolderPaths = newAutoFolders.toList(),
-                            entries = combinedDict
-                        )
-                        prefs[Keys.FOLDERS_JSON] = stringListAdapter.toJson(updatedFolders)
-                        prefs[Keys.PENDING_CHANGES] = true
-                    }
                 }
             }
             Unit
@@ -1075,11 +1045,6 @@ class SettingsRepository(
         prefs[Keys.SETTINGS_UPDATED_AT] = s.updatedAtMillis
     }
 
-    data class AutoSavableCandidate(
-        val word: String,
-        val folder: String
-    )
-
     companion object {
         /** Folder gm sudah dihapus. Kodenya hanya dipakai untuk migrasi entri lama dan tidak bisa dibuat lagi. */
         private const val FOLDER_GMAIL_DIHAPUS = "gm"
@@ -1090,6 +1055,12 @@ class SettingsRepository(
         const val FOLDER_NOMOR = "num"
         const val FOLDER_PRIBADI = "prib"
         const val FOLDER_KATA_SANDI = "pw"
+        /** Minimal panjang (karakter) kata sandi baru di folder pw. Entri lama yang lebih pendek tetap ada. */
+        const val MIN_KATA_SANDI_CHARS = 10
+        /** Entri baru di folder num (atau yang dipindah ke num) wajib punya minimal 10 digit. */
+        const val MIN_NOMOR_DIGITS = 10
+        /** Teks sebelum dan sesudah titik pertama pada alamat folder site minimal 3 karakter. */
+        const val MIN_SITE_PART_CHARS = 3
         /** Frasa pemulihan BIP39. Judul = kata pertama (tetap) + label opsional; frasa tersimpan terenkripsi. */
         const val FOLDER_FRASA = "frasa"
         const val FOLDER_KREDENSIAL = "kred"
@@ -1137,7 +1108,6 @@ class SettingsRepository(
         /**
          * Dasar pintasan otomatis (prefix folder + huruf). Folder gm sudah dihapus.
          * pw + huruf/angka pertama kata (Github -> pwg)
-         * num + 4 digit pertama nomor (081234567890 -> num0812)
          * aut + nama domain utama tanpa TLD + huruf pertama email (word = "email\nwebsite"; budi@x.com + github.com -> autgithubb; myaccount.google.com + anisa@x.com -> autgooglea). Huruf pertama yang dipakai adalah huruf atau angka pertama email, kecil. Kosong jika website kosong.
          * kred + nama domain utama tanpa TLD + huruf pertama email (word = "kata\nwebsite\nemail"; github.com + budi@x.com -> kredgithubb; tanpa email -> kredgithub). Kosong jika website kosong.
          * frasa + huruf pertama kata pertama frasa (judul = "kata pertama\nlabel"; abandon -> frasaa).
@@ -1266,7 +1236,29 @@ class SettingsRepository(
         /** Awalan yang dibuang saat menyimpan entri folder site: https://, http://, www. (tanpa peduli huruf besar/kecil). */
         private val SITE_PREFIX_REGEX = Regex("^(https?://)?(www\\.)?", RegexOption.IGNORE_CASE)
 
-        fun stripSitePrefix(raw: String): String = raw.trim().replace(SITE_PREFIX_REGEX, "").trim()
+        /** Membuang awalan https://, http://, www., titik di akhir host, dan "/" di akhir. */
+        fun stripSitePrefix(raw: String): String {
+            val noPrefix = raw.trim().replace(SITE_PREFIX_REGEX, "").trim()
+            val host = noPrefix.substringBefore('/').trimEnd('.')
+            val path = noPrefix.substringAfter('/', "")
+            return if (noPrefix.contains('/')) "$host/$path".trimEnd('/').trim() else host.trim()
+        }
+
+        /**
+         * Entri folder site harus berbentuk URL. Nama host (sebelum "/") dibelah di titik pertama:
+         * teks sebelum titik dan teks sesudah titik (titik di akhir diabaikan) masing-masing minimal
+         * [MIN_SITE_PART_CHARS] karakter.
+         * Contoh: "runee.fun.site" valid, "v20.kuramanime." valid, "kuramanime", "ab.ing" dan "ab.kuramanime.ing" tidak.
+         */
+        fun isSiteUrl(stored: String): Boolean {
+            val host = stored.substringBefore('/')
+            val firstDot = host.indexOf('.')
+            if (firstDot < 0) return false
+            val before = host.substring(0, firstDot)
+            val after = host.substring(firstDot + 1).trimEnd('.')
+            return before.codePointCount(0, before.length) >= MIN_SITE_PART_CHARS &&
+                after.codePointCount(0, after.length) >= MIN_SITE_PART_CHARS
+        }
 
         /** Folder auto-pintasan: pintasan dibuat ulang saat entri ditambah atau diubah di sini. */
         private val AUTO_SHORTCUT_FOLDERS = setOf(FOLDER_KATA_SANDI, FOLDER_FRASA, FOLDER_A2F, FOLDER_KREDENSIAL)
@@ -1474,52 +1466,5 @@ class SettingsRepository(
                 updatedAtMillis = 1L
             )
         )
-
-        private val GMAIL_REGEX = Regex(
-            "(?<![A-Za-z0-9._%+-])([A-Za-z0-9._%+-]{1,244}@gmail\\.com)(?![A-Za-z0-9._%+-])",
-            RegexOption.IGNORE_CASE
-        )
-        private val NUMBER_REGEX = Regex(
-            "(?<![A-Za-z0-9._%+@-])((?:\\+62|62|08)[\\d\\s-]{8,30}\\d)(?![A-Za-z0-9._%+@-])"
-        )
-
-        /**
-         * Mengekstrak kandidat yang otomatis disimpan ke Kamus Pribadi (beserta folder otomatisnya):
-         * Alamat @gmail.com tidak lagi disimpan otomatis (folder gm dihapus). Hanya nomor telepon:
-         * berawalan +62, 62, atau 08 (>= 11 digit) -> folder "num".
-         */
-        fun extractAutoSavableCategorizedEntries(rawText: String): List<AutoSavableCandidate> {
-            val (start, end) = TextChunker.trimmedBounds(rawText)
-            if (start >= end) return emptyList()
-
-            val results = linkedMapOf<String, AutoSavableCandidate>()
-            // Rentang email tetap dicatat supaya angka di dalam alamat email tidak tersimpan sebagai nomor.
-            val emailRanges = mutableListOf<IntRange>()
-
-            GMAIL_REGEX.findAll(rawText, start).forEach { match ->
-                if (match.range.first >= end) return@forEach
-                emailRanges.add(match.range)
-            }
-
-            NUMBER_REGEX.findAll(rawText, start).forEach { match ->
-                if (match.range.first >= end) return@forEach
-                val overlapsEmail = emailRanges.any { er ->
-                    match.range.first <= er.last && match.range.last >= er.first
-                }
-                if (overlapsEmail) return@forEach
-                val rawNumber = match.value.trim()
-                val hasValidPrefix = rawNumber.startsWith("+62") ||
-                    rawNumber.startsWith("62") ||
-                    rawNumber.startsWith("08")
-                val digitCount = rawNumber.count { it.isDigit() }
-                if (hasValidPrefix && digitCount >= 11 && rawNumber.length >= 11) {
-                    results.putIfAbsent(rawNumber.lowercase(Locale.ROOT), AutoSavableCandidate(rawNumber, FOLDER_NOMOR))
-                }
-            }
-            return results.values.toList()
-        }
-
-        fun extractAutoSavableEntries(rawText: String): List<String> =
-            extractAutoSavableCategorizedEntries(rawText).map { it.word }
     }
 }

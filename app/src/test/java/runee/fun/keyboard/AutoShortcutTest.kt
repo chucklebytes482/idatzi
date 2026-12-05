@@ -75,11 +75,12 @@ class AutoShortcutTest {
     }
 
     @Test
-    fun suggestionsNeedThreeCharsBeforePrefixMatch() {
+    fun suggestionsNeedFiveCharsBeforePrefixMatch() {
         val pribadi = PersonalDictionaryEntry(id = "w1", word = "selamat", shortcut = "",
             folder = SettingsRepository.FOLDER_PRIBADI)
         assertTrue(DictionaryEngine.getSuggestions("se", "", listOf(pribadi)).suggestions.isEmpty())
-        assertTrue(DictionaryEngine.getSuggestions("sel", "", listOf(pribadi)).suggestions.contains("selamat"))
+        assertTrue(DictionaryEngine.getSuggestions("sela", "", listOf(pribadi)).suggestions.isEmpty())
+        assertTrue(DictionaryEngine.getSuggestions("selam", "", listOf(pribadi)).suggestions.contains("selamat"))
     }
 
     @Test
@@ -129,12 +130,12 @@ class AutoShortcutTest {
         DictionaryEngine.getSuggestions(word, "", entries.toList()).suggestions
 
     @Test
-    fun emailAndWebsiteFromAutAppearAsSuggestionsAfterThreeChars() {
+    fun emailAndWebsiteFromAutAppearAsSuggestionsAfterFiveChars() {
         val aut = PersonalDictionaryEntry(id = "a1", word = "budi@gmail.com\ngoogle.com", shortcut = "autgoogleb",
             folder = SettingsRepository.FOLDER_A2F, secretCipher = "x")
-        assertTrue(suggest("goo", aut).contains("google.com"))
-        assertTrue(suggest("bud", aut).contains("budi@gmail.com"))
-        assertTrue(suggest("go", aut).isEmpty())
+        assertTrue(suggest("googl", aut).contains("google.com"))
+        assertTrue(suggest("budi@", aut).contains("budi@gmail.com"))
+        assertTrue(suggest("goog", aut).isEmpty())
     }
 
     @Test
@@ -180,7 +181,8 @@ class AutoShortcutTest {
             e("a$index", "autgithubu", SettingsRepository.FOLDER_A2F)
                 .copy(word = "user$index@example.test\ngithub.com", secretCipher = "synthetic", updatedAtMillis = index.toLong())
         }
-        val words = (7 downTo 1).map { "akun $it" }
+        // "akun 7" dst. disensor menjadi "akun …" (5 karakter awal + "…").
+        val words = List(7) { "akun …" }
         assertEquals(words, DictionaryEngine.findPagedShortcutWords("kredgithub", kred + a2f))
         assertEquals(words, DictionaryEngine.findPagedShortcutWords("kred", kred + a2f))
         assertEquals((7 downTo 1).map { "a$it" }, DictionaryEngine.findA2fEntries("autgithubu", kred + a2f).map { it.id })
@@ -235,14 +237,16 @@ class AutoShortcutTest {
             PersonalDictionaryEntry(id = "k4", word = "lama\ngithub.com",
                 folder = SettingsRepository.FOLDER_KREDENSIAL, updatedAtMillis = 0L)
         )
-        assertEquals(listOf("sandi", "rahasia", "lama"), DictionaryEngine.findPagedShortcutWords("kredgithub", kred))
-        assertEquals(listOf("rahasia"), DictionaryEngine.findPagedShortcutWords("kredgithuba", kred))
-        assertEquals(listOf("sandi"), DictionaryEngine.findPagedShortcutWords("kredgithubb", kred))
+        // Kata sandi disensor: 5 karakter awal lalu "…" (sisipan tetap utuh, lihat findPagedShortcutChoices).
+        assertEquals(listOf("sandi…", "rahas…", "lama…"), DictionaryEngine.findPagedShortcutWords("kredgithub", kred))
+        assertEquals(listOf("rahas…"), DictionaryEngine.findPagedShortcutWords("kredgithuba", kred))
+        assertEquals(listOf("sandi…"), DictionaryEngine.findPagedShortcutWords("kredgithubb", kred))
         assertTrue(DictionaryEngine.findPagedShortcutWords("kredgithubz", kred).isEmpty())
-        assertEquals(listOf("kunci"), DictionaryEngine.findPagedShortcutWords("kredgoogle", kred))
-        assertEquals(listOf("kunci"), DictionaryEngine.findPagedShortcutWords("kredgooglea", kred))
+        assertEquals(listOf("kunci…"), DictionaryEngine.findPagedShortcutWords("kredgoogle", kred))
+        assertEquals(listOf("kunci…"), DictionaryEngine.findPagedShortcutWords("kredgooglea", kred))
         assertTrue(DictionaryEngine.findPagedShortcutWords("kredgoogleb", kred).isEmpty())
-        assertEquals(listOf("kunci", "sandi", "rahasia", "lama"), DictionaryEngine.findPagedShortcutWords("kred", kred))
+        assertEquals(listOf("kunci…", "sandi…", "rahas…", "lama…"), DictionaryEngine.findPagedShortcutWords("kred", kred))
+        assertEquals(listOf("rahasia"), DictionaryEngine.findPagedShortcutChoices("kredgithuba", kred).map { it.insertText })
     }
 
     @Test

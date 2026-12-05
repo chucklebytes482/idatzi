@@ -18,7 +18,7 @@ class EmailShortcutTest {
     fun emAloneShowsNoEmails() {
         val entries = listOf(
             e("1", "zeta@mail.com\nsite.com", SettingsRepository.FOLDER_A2F),
-            e("2", "Alpha@mail.com\nsite.com", SettingsRepository.FOLDER_KREDENSIAL),
+            e("2", "sandi\nsite.com\nAlpha@mail.com", SettingsRepository.FOLDER_KREDENSIAL),
             e("3", "alpha@mail.com", SettingsRepository.FOLDER_A2F),
             e("4", "rahasia123", SettingsRepository.FOLDER_KREDENSIAL),
             e("5", "bukan@email", SettingsRepository.FOLDER_A2F),
@@ -39,7 +39,7 @@ class EmailShortcutTest {
     fun emPlusLetterFiltersEmailsByPrefix() {
         val entries = listOf(
             e("1", "zeta@mail.com", SettingsRepository.FOLDER_A2F),
-            e("2", "Alpha@mail.com", SettingsRepository.FOLDER_KREDENSIAL),
+            e("2", "sandi\nsite.com\nAlpha@mail.com", SettingsRepository.FOLDER_KREDENSIAL),
             e("3", "andi@mail.com", SettingsRepository.FOLDER_A2F),
             e("4", "ANISA@mail.com", SettingsRepository.FOLDER_A2F),
             e("5", "bukan@email", SettingsRepository.FOLDER_A2F)

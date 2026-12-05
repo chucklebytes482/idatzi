@@ -13,10 +13,13 @@ data class SuggestionResult(
  * Satu kata folder (num, pw, kred, frasa) beserta ID entri asalnya, untuk statistik pemakaian.
  * [word] adalah teks yang tampil di bilah; [insertText] adalah teks yang disisipkan (frasa: seluruh frasa).
  */
-data class FolderChoice(val entryId: String, val word: String, val insertText: String = word)
-
-/** Batas habit sesi: kata yang sering diketik (hanya di memori, tidak pernah ditulis ke berkas). */
-const val HABIT_MIN_USES = 2
+data class FolderChoice(
+    val entryId: String,
+    val word: String,
+    val insertText: String = word,
+    /** Entri folder situs: tap harus mengganti awalan yang sudah diketik dengan seluruh entri. */
+    val siteEntry: Boolean = false
+)
 
 /** Akun aut/kred dengan label domain dan huruf pertama email yang sudah dihitung. */
 private class AccountRef(val entry: PersonalDictionaryEntry, val domain: String, val letter: Char?)
@@ -27,13 +30,19 @@ object DictionaryEngine {
         java.util.Collections.unmodifiableList(emptyList<PersonalDictionaryEntry>()).javaClass
 
     private const val MAX_INDEX_PREFIX_LEN = 16
-    /** Saran kata dari kamus pribadi baru muncul setelah sekian huruf diketik. */
-    const val MIN_PREFIX_SUGGEST_LEN = 3
+    /** Saran kata dari kamus pribadi dan saran email/situs baru muncul setelah sekian karakter diketik. */
+    const val MIN_PREFIX_SUGGEST_LEN = 5
+    /** Token setelah titik (mis. "dc.") atau token situs mulai disarankan dari sekian karakter. */
+    const val SITE_TOKEN_MIN_LEN = 5
+    /** Jumlah karakter awal kata sandi kredensial yang ditampilkan; sisanya disensor dengan "…". */
+    const val KRED_VISIBLE_CHARS = 5
+
     /** Mengetik ini (utuh) menampilkan semua entri kredensial di bilah saran. */
     const val KRED_TRIGGER = "kred"
     /** "em" + huruf a-z menyaring email dari folder aut dan kred yang diawali huruf itu. "em" saja tidak menampilkan email. */
     const val EMAIL_TRIGGER = "em"
     private val EMAIL_PREFIX_KEY_REGEX = Regex("^em[a-z]+$")
+    private val NOMOR_LAST_DIGIT_REGEX = Regex("^[0-9]$")
     private val EMAIL_LINE_REGEX = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
     private const val SHORTCUT_PERSONALIZATION_BONUS = 25.0
 
@@ -165,22 +174,126 @@ object DictionaryEngine {
         return accounts.filter { it.domain == domainPart && it.letter == letterPart }.map { it.entry }
     }
 
-    /** Pasangan (ID entri, kata) untuk folder `num`. Kosong untuk kata lain. */
+    /**
+     * Pasangan (ID entri, kata) untuk folder `num`. Kosong untuk kata lain.
+     * "num" menampilkan semua entri; "num" + 1 digit terakhir (mis. num6) menyaring entri yang nomornya berakhiran digit itu.
+     */
     fun findFolderEntryChoices(
         currentWord: String,
         personalEntries: List<PersonalDictionaryEntry>,
         personality: Map<String, WordPersonalityStat> = emptyMap(),
         nowMillis: Long = System.currentTimeMillis()
     ): List<FolderChoice> {
-        if (!currentWord.trim().equals(SettingsRepository.FOLDER_NOMOR, ignoreCase = true)) return emptyList()
+        val nomor = SettingsRepository.FOLDER_NOMOR
+        val key = currentWord.trim().lowercase(Locale.ROOT)
+        val lastDigits: String? = when {
+            key == nomor -> null
+            key.startsWith(nomor) && NOMOR_LAST_DIGIT_REGEX.matches(key.removePrefix(nomor)) -> key.removePrefix(nomor)
+            else -> return emptyList()
+        }
         val matches = personalEntries.filter { entry ->
             !entry.deleted &&
                 entry.word.isNotBlank() &&
-                SettingsRepository.normalizeFolderPath(entry.folder) == SettingsRepository.FOLDER_NOMOR
+                SettingsRepository.normalizeFolderPath(entry.folder) == nomor &&
+                (lastDigits == null || entry.word.filter { it.isDigit() }.endsWith(lastDigits))
         }
         return rankByUsage(matches, personality, nowMillis)
             .map { FolderChoice(it.id, it.word.trim()) }
             .distinctBy { it.word }
+    }
+
+    /** Karakter yang dianggap bagian dari satu token situs. Titik, garis miring, ?, =, & dan : memisahkan token. */
+    private fun isSiteTokenChar(c: Char): Boolean =
+        c.isLetterOrDigit() || c == '_' || c == '-' || c == '\''
+
+    /**
+     * Entri folder `site` (mis. "v20.kuramanime.ing/quick/ongoing?order_by=updated") yang token-nya diawali [currentWord].
+     * Token dipisah oleh karakter non-kata (titik, garis miring, ?, =, dst.). Hanya token setelah karakter pertama
+     * yang dicek; kecocokan dari awal kata sudah dilayani saran kata biasa. Butuh minimal [SITE_TOKEN_MIN_LEN] karakter.
+     * Label dan teks sisipan = seluruh entri. Tap menggantikan teks yang sudah diketik (lihat [typedSiteSpanLength]).
+     */
+    fun findSiteTokenChoices(
+        currentWord: String,
+        personalEntries: List<PersonalDictionaryEntry>,
+        personality: Map<String, WordPersonalityStat> = emptyMap(),
+        nowMillis: Long = System.currentTimeMillis()
+    ): List<FolderChoice> {
+        val key = currentWord.trim().lowercase(Locale.ROOT)
+        if (key.length < SITE_TOKEN_MIN_LEN || !key.all { isSiteTokenChar(it) }) return emptyList()
+        val matches = ArrayList<PersonalDictionaryEntry>()
+        for (entry in personalEntries) {
+            if (entry.deleted || entry.word.isBlank()) continue
+            if (SettingsRepository.normalizeFolderPath(entry.folder) != SettingsRepository.FOLDER_SITUS) continue
+            val word = displayWord(entry)
+            var prevIsTokenChar = false
+            for (idx in word.indices) {
+                val isTokenChar = isSiteTokenChar(word[idx])
+                if (isTokenChar && !prevIsTokenChar && idx > 0 &&
+                    word.regionMatches(idx, key, 0, key.length, ignoreCase = true)
+                ) {
+                    matches.add(entry)
+                    break
+                }
+                prevIsTokenChar = isTokenChar
+            }
+        }
+        return rankByUsage(matches, personality, nowMillis)
+            .map { FolderChoice(it.id, displayWord(it), displayWord(it), siteEntry = true) }
+            .distinctBy { it.insertText }
+    }
+
+    /**
+     * Teks sebelum kursor yang berakhir dengan "X." (X minimal [SITE_TOKEN_MIN_LEN] karakter), mis. "dc.".
+     * Menyarankan entri situs yang punya "X." di batas token, mis. "dc." -> "dc.console.alibabacloud.com".
+     */
+    fun findSiteDotChoices(
+        textBeforeCursor: String,
+        personalEntries: List<PersonalDictionaryEntry>,
+        personality: Map<String, WordPersonalityStat> = emptyMap(),
+        nowMillis: Long = System.currentTimeMillis()
+    ): List<FolderChoice> {
+        val text = textBeforeCursor.lowercase(Locale.ROOT)
+        if (!text.endsWith(".")) return emptyList()
+        val token = text.dropLast(1).takeLastWhile { isSiteTokenChar(it) }
+        if (token.length < SITE_TOKEN_MIN_LEN) return emptyList()
+        val key = "$token."
+        val matches = ArrayList<PersonalDictionaryEntry>()
+        for (entry in personalEntries) {
+            if (entry.deleted || entry.word.isBlank()) continue
+            if (SettingsRepository.normalizeFolderPath(entry.folder) != SettingsRepository.FOLDER_SITUS) continue
+            val word = displayWord(entry)
+            for (idx in word.indices) {
+                if ((idx == 0 || !isSiteTokenChar(word[idx - 1])) &&
+                    word.regionMatches(idx, key, 0, key.length, ignoreCase = true)
+                ) {
+                    matches.add(entry)
+                    break
+                }
+            }
+        }
+        return rankByUsage(matches, personality, nowMillis)
+            .map { FolderChoice(it.id, displayWord(it), displayWord(it), siteEntry = true) }
+            .distinctBy { it.insertText }
+    }
+
+    /**
+     * Panjang teks di akhir [before] yang sudah diketik dan merupakan bagian [entry] yang dimulai di batas token.
+     * Contoh: "v20.kur" dengan "v20.kuramanime.ing/..." -> 7; "x.dc." dengan "dc.console..." -> 3; "abv20." -> 0.
+     * Dipakai untuk mengganti seluruh teks yang sudah diketik dengan entri lengkap. Mengembalikan 0 jika tidak cocok.
+     */
+    fun typedSiteSpanLength(before: String, entry: String): Int {
+        val text = before.lowercase(Locale.ROOT)
+        val target = entry.lowercase(Locale.ROOT)
+        for (len in minOf(text.length, target.length) downTo 1) {
+            val start = text.length - len
+            if (start > 0 && isSiteTokenChar(text[start - 1])) continue
+            for (p in target.indices) {
+                if (p + len > target.length) break
+                if (p > 0 && isSiteTokenChar(target[p - 1])) continue
+                if (target.regionMatches(p, text, start, len)) return len
+            }
+        }
+        return 0
     }
 
     /**
@@ -223,9 +336,10 @@ object DictionaryEngine {
             } else {
                 accountMatches(key, SettingsRepository.FOLDER_KREDENSIAL, personalEntries)
             }
+            // Tampilan disensor; sisipan tetap kata sandi utuh.
             return rankByUsage(matches, personality, nowMillis)
-                .map { FolderChoice(it.id, displayWord(it)) }
-                .filter { it.word.isNotEmpty() }
+                .map { FolderChoice(it.id, maskedKredWord(displayWord(it)), displayWord(it)) }
+                .filter { it.insertText.isNotEmpty() }
         }
         if (!(key.startsWith(SettingsRepository.FOLDER_KATA_SANDI) && key.length > 2)) return emptyList()
         val matches = personalEntries.filter { entry ->
@@ -256,6 +370,23 @@ object DictionaryEngine {
         }.filter { it.word.isNotEmpty() }
     }
 
+    /**
+     * Saran email untuk teks yang sudah diketik sepanjang [MIN_PREFIX_SUGGEST_LEN] karakter atau lebih,
+     * mis. "joh" -> johnny@mail.com dari aut atau kred. Dipakai bilah saran sebelum saran situs.
+     */
+    fun findEmailPrefixChoices(
+        currentWord: String,
+        personalEntries: List<PersonalDictionaryEntry>
+    ): List<FolderChoice> {
+        val key = currentWord.trim().lowercase(Locale.ROOT)
+        if (key.length < MIN_PREFIX_SUGGEST_LEN || key.any { it.isWhitespace() }) return emptyList()
+        return emailChoices(personalEntries, key)
+    }
+
+    /** Kata sandi kredensial untuk tampilan saran: [KRED_VISIBLE_CHARS] karakter awal lalu "…". */
+    internal fun maskedKredWord(password: String): String =
+        password.take(KRED_VISIBLE_CHARS) + "…"
+
     /** Email dari folder aut dan kred, unik (tanpa huruf besar/kecil), diurutkan abjad. */
     private fun emailChoices(
         personalEntries: List<PersonalDictionaryEntry>,
@@ -269,7 +400,8 @@ object DictionaryEngine {
                 !entry.deleted &&
                     (norm == SettingsRepository.FOLDER_A2F || norm == SettingsRepository.FOLDER_KREDENSIAL)
             }
-            .map { entry -> entry.id to displayWord(entry) }
+            // Kredensial menyimpan "kata sandi\ndomain\nemail": email ada di kolom ketiga, bukan kata pertama.
+            .map { entry -> entry.id to SettingsRepository.accountEmailOf(entry.folder, entry.word) }
             .filter { (_, email) -> EMAIL_LINE_REGEX.matches(email) }
             .filter { (_, email) -> email.lowercase(Locale.ROOT).startsWith(prefix) }
             .distinctBy { (_, email) -> email.lowercase(Locale.ROOT) }
@@ -342,7 +474,7 @@ object DictionaryEngine {
             }
         }
 
-        // Email (A2F) dan website (A2F, Kredensial) ikut jadi saran setelah MIN_PREFIX_SUGGEST_LEN huruf.
+        // Email (A2F) dan website (A2F, Kredensial) ikut jadi saran setelah MIN_PREFIX_SUGGEST_LEN karakter.
         // Hanya masuk indeks prefix; tidak masuk defaults (idle) dan tidak mengubah pintasan.
         for (entry in snapshot) {
             if (entry.deleted || isTrashEntry(entry)) continue
@@ -426,8 +558,7 @@ object DictionaryEngine {
         previousWord: String,
         personalEntries: List<PersonalDictionaryEntry>,
         personality: Map<String, WordPersonalityStat> = emptyMap(),
-        nowMillis: Long = System.currentTimeMillis(),
-        habit: Map<String, Int> = emptyMap()
+        nowMillis: Long = System.currentTimeMillis()
     ): SuggestionResult {
         val index = getOrBuildIndex(personalEntries)
         val boundedWord = if (currentWord.length > 30) currentWord.takeLast(30) else currentWord
@@ -439,7 +570,7 @@ object DictionaryEngine {
         val lowerWord = boundedWord.lowercase(Locale.ROOT)
         val shortcutMatches = findShortcutMatches(boundedWord, personalEntries, personality, nowMillis)
         val primaryShortcut = if (shortcutMatches.size == 1) shortcutMatches.first() else null
-        // Kamus pribadi baru menyarankan kata setelah MIN_PREFIX_SUGGEST_LEN huruf (pintasan tetap berlaku dari huruf pertama).
+        // Kamus pribadi baru menyarankan kata setelah MIN_PREFIX_SUGGEST_LEN karakter (pintasan tetap berlaku dari huruf pertama).
         val prefixSuggestAllowed = boundedWord.length >= MIN_PREFIX_SUGGEST_LEN
         val exactPersonalExists = prefixSuggestAllowed && index.wordLowerSet.contains(lowerWord)
 
@@ -505,15 +636,6 @@ object DictionaryEngine {
                     val closeness = 3.0 / (1.0 + (lowerDict.length - lowerWord.length).coerceAtLeast(0))
                     rankedPool.add(styled to (score + shortcutBonus + 2.0 + closeness))
                 }
-            }
-        }
-
-        // Kebiasaan sesi: kata yang sudah diketik berulang, dicocokkan lewat awalan (minimal MIN_PREFIX_SUGGEST_LEN huruf).
-        if (habit.isNotEmpty() && boundedWord.length >= MIN_PREFIX_SUGGEST_LEN) {
-            for ((lowerHabit, uses) in habit) {
-                if (uses < HABIT_MIN_USES || lowerHabit == lowerWord) continue
-                if (!lowerHabit.startsWith(lowerWord) || !seenPoolLower.add(lowerHabit)) continue
-                rankedPool.add(applyCase(lowerHabit) to (uses * 100.0 + 1.0))
             }
         }
 

@@ -11,6 +11,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import runee.`fun`.keyboard.KeyboardApp
 import runee.`fun`.keyboard.R
 import runee.`fun`.keyboard.data.DictionaryEngine
+import runee.`fun`.keyboard.data.FolderChoice
 import runee.`fun`.keyboard.data.SettingsRepository
 import runee.`fun`.keyboard.data.SecretVault
 import runee.`fun`.keyboard.data.TotpGenerator
@@ -302,12 +303,6 @@ class KeyboardController(
     var dismissedClipboardSignature by mutableStateOf<String?>(null)
         private set
 
-    /** Saran kata yang sering diketik (dari SQLite), key = kata huruf kecil, value = jumlah pemakaian. */
-    var typedWordSuggester: ((String) -> Map<String, Int>)? = null
-
-    /** Dipanggil saat kata yang diketik selesai (spasi/enter/tanda baca). Penyimpanan diatur pemanggil. */
-    var onTypedWordCompleted: ((String) -> Unit)? = null
-
     /** Jumlah tap per entri A2F (dari SQLite). Dipakai untuk mengurutkan kolom A2F. */
     var entryUsageReader: ((String) -> Int)? = null
 
@@ -315,7 +310,7 @@ class KeyboardController(
     var onA2fEntryUsed: ((String) -> Unit)? = null
 
     /** Teks tampil di bilah folder -> teks yang disisipkan (frasa: seluruh frasa). Kosong jika tidak ada folder aktif. */
-    private var folderInsertByWord: Map<String, String> = emptyMap()
+    private var folderChoiceByWord: Map<String, FolderChoice> = emptyMap()
 
     fun dismissClipboardItem(clipboardId: String) {
         dismissedClipboardId = clipboardId
@@ -574,11 +569,6 @@ class KeyboardController(
                 rawChar[0] == '-' ||
                 rawChar[0] == '#'
             )) || isUsedInPersonalShortcut
-        val isBoundaryPunctuation = !isUsedInPersonalShortcut && rawChar.length == 1 && rawChar[0] in BOUNDARY_PUNCTUATION
-
-        if (isBoundaryPunctuation) {
-            recordCompletedTypedWordIfEligible(personalEntries)
-        }
 
         val output = formatOutput(letterTransformed, settings)
         target.commitText(output)
@@ -634,7 +624,6 @@ class KeyboardController(
         personalEntries: List<PersonalDictionaryEntry>
     ) {
         if (ctrlState != CtrlState.OFF) resetCtrlMode()
-        recordCompletedTypedWordIfEligible(personalEntries)
         target.commitText(" ")
         clearSelectedPreview()
         localContextValid = true
@@ -677,7 +666,6 @@ class KeyboardController(
         personalEntries: List<PersonalDictionaryEntry>
     ) {
         if (ctrlState != CtrlState.OFF) resetCtrlMode()
-        recordCompletedTypedWordIfEligible(personalEntries)
         target.insertNewline()
         clearSelectedPreview()
         localContextValid = true
@@ -691,7 +679,6 @@ class KeyboardController(
         personalEntries: List<PersonalDictionaryEntry>
     ) {
         if (ctrlState != CtrlState.OFF) resetCtrlMode()
-        recordCompletedTypedWordIfEligible(personalEntries)
         target.performEnterAction(enterActionType)
         clearSelectedPreview()
         localContextValid = true
@@ -707,18 +694,25 @@ class KeyboardController(
         personalEntries: List<PersonalDictionaryEntry>
     ) {
         // Isi kata folder (kata sandi, nomor, frasa) tidak dimasukkan ke buffer kata aktif.
-        val insert = folderInsertByWord[word] ?: word
-        onSuggestionTap(insert, settings, personalEntries, seedActiveWord = false)
+        val choice = folderChoiceByWord[word]
+        onSuggestionTap(
+            choice?.insertText ?: word,
+            settings,
+            personalEntries,
+            seedActiveWord = false,
+            replacesTypedSiteStart = choice?.siteEntry == true
+        )
     }
 
     fun onSuggestionTap(
         word: String,
         settings: KeyboardSettings,
         personalEntries: List<PersonalDictionaryEntry>,
-        seedActiveWord: Boolean = true
+        seedActiveWord: Boolean = true,
+        replacesTypedSiteStart: Boolean = false
     ) {
         val styled = formatOutput(word, settings)
-        replaceCurrentWordForSuggestion(styled)
+        if (replacesTypedSiteStart) replaceSiteEntryForSuggestion(styled) else replaceCurrentWordForSuggestion(styled)
         clearSelectedPreview()
         clearLivePreviewBuffer()
         if (isPasswordField || !seedActiveWord) {
@@ -749,6 +743,16 @@ class KeyboardController(
         clearLocalWordBuffer()
         clearLivePreviewBuffer()
         applySuggestionResult(personalEntries)
+    }
+
+    /**
+     * Tap entri situs: ganti token yang diketik beserta awalan entri yang sudah ada sebelumnya
+     * (mis. "v20.kur" menjadi "v20.kuramanime.ing/...", bukan "v20.v20.kuramanime.ing/...").
+     */
+    private fun replaceSiteEntryForSuggestion(commitValue: String) {
+        val typedLen = DictionaryEngine.typedSiteSpanLength(target.getTextBeforeCursor(64), commitValue)
+        if (typedLen > 0) target.replaceWordBeforeCursor(typedLen, commitValue)
+        else replaceCurrentWordForSuggestion(commitValue)
     }
 
     private fun replaceCurrentWordForSuggestion(commitValue: String) {
@@ -966,18 +970,6 @@ class KeyboardController(
         localContextValid = true
     }
 
-    private fun recordCompletedTypedWordIfEligible(personalEntries: List<PersonalDictionaryEntry>) {
-        if (isPasswordField) return
-        val typed = if (localContextValid) {
-            localWordPlain.toString()
-        } else {
-            FontStyleConverter.extractCurrentWordRawAndPlain(target.getTextBeforeCursor(48)).second
-        }
-        if (typed.isNotBlank()) {
-            onTypedWordCompleted?.invoke(typed.trim())
-        }
-    }
-
     private var lastPersonalEntries: List<PersonalDictionaryEntry> = emptyList()
 
     /** Kode TOTP per entri untuk periode [a2fCodeWindow]. Hanya kode, tanpa seed. */
@@ -1008,6 +1000,14 @@ class KeyboardController(
         val shortcutChoices = DictionaryEngine.findPagedShortcutChoices(currentWord, personalEntries, nowMillis = now)
         val folderChoices = if (shortcutChoices.isNotEmpty() || isPasswordField) shortcutChoices
         else DictionaryEngine.findFolderEntryChoices(currentWord, personalEntries, nowMillis = now)
+            // Email aut/kred didahulukan: kalau tidak, saran folder situs menggantikan seluruh bilah.
+            .ifEmpty { DictionaryEngine.findEmailPrefixChoices(currentWord, personalEntries) }
+            .ifEmpty { DictionaryEngine.findSiteTokenChoices(currentWord, personalEntries, nowMillis = now) }
+            .ifEmpty {
+                // Setelah titik kata aktif kosong; cek "X." di teks sebelum kursor, mis. "dc.".
+                if (currentWord.isEmpty()) DictionaryEngine.findSiteDotChoices(target.getTextBeforeCursor(64), personalEntries, nowMillis = now)
+                else emptyList()
+            }
         if (folderChoices.isNotEmpty()) {
             // Salinan sama (pw, kred, num) digabung; frasa dengan kata pertama sama tetap tampil, labelnya diberi (n).
             val unique = folderChoices.distinctBy { it.insertText }
@@ -1016,17 +1016,16 @@ class KeyboardController(
             if (suggestions.isNotEmpty()) suggestions = emptyList()
             if (primaryAutoCorrect != null) primaryAutoCorrect = null
             if (folderSuggestions != folderWords) folderSuggestions = folderWords
-            folderInsertByWord = unique.indices.associate { labels[it] to unique[it].insertText }
+            folderChoiceByWord = unique.indices.associate { labels[it] to unique[it] }
             return
         }
         if (folderSuggestions.isNotEmpty()) folderSuggestions = emptyList()
-        if (folderInsertByWord.isNotEmpty()) folderInsertByWord = emptyMap()
+        if (folderChoiceByWord.isNotEmpty()) folderChoiceByWord = emptyMap()
         val result = DictionaryEngine.getSuggestions(
             currentWord = currentWord,
             previousWord = "",
             personalEntries = personalEntries,
-            nowMillis = now,
-            habit = typedWordSuggester?.invoke(currentWord.trim()) ?: emptyMap()
+            nowMillis = now
         )
         if (suggestions != result.suggestions) {
             suggestions = result.suggestions
@@ -1109,7 +1108,6 @@ class KeyboardController(
         /** Satu-satunya kombinasi Ctrl+huruf yang didukung. */
         val CTRL_ALLOWED_LETTERS = setOf('a', 'c', 'x', 'v', 'z')
         private const val MAX_ACTIVE_WORD_READ_UTF16 = 60
-        private val BOUNDARY_PUNCTUATION = charArrayOf('.', ',', '!', '?', ';', ':')
 
         fun extractCurrentWord(before: String): String =
             FontStyleConverter.extractCurrentWordRawAndPlain(before, MAX_ACTIVE_WORD_CHARS).second

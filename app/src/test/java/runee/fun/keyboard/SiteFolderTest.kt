@@ -50,5 +50,8 @@ class SiteFolderTest {
     fun stripSitePrefix_keepsOtherText() {
         assertEquals("example.com", SettingsRepository.stripSitePrefix("example.com"))
         assertEquals("", SettingsRepository.stripSitePrefix("https://"))
+        assertEquals("runee.fun.site", SettingsRepository.stripSitePrefix("runee.fun.site/"))
+        assertEquals("v20.kuramanime", SettingsRepository.stripSitePrefix("v20.kuramanime./"))
+        assertEquals("v20.kuramanime", SettingsRepository.stripSitePrefix("https://v20.kuramanime."))
     }
 }

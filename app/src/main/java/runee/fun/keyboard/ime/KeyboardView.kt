@@ -100,9 +100,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -1431,23 +1433,52 @@ private fun SuggestionChipsRow(
                     .height(chipHeight)
                     .testTag("suggestion_chip")
                     .clickable { onTap(word) }
-                    .padding(horizontal = if (isFloating) 4.dp else 6.dp),
+                    .padding(horizontal = if (isFloating) 1.dp else 2.dp),
                 contentAlignment = Alignment.Center
             ) {
+                val lines = suggestionChipLines(word)
                 Text(
-                    text = word,
+                    text = lines.joinToString("\n"),
                     color = if (isHighlighted) palette.accentBg else palette.keyText,
                     fontSize = stripFontSize,
                     fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Medium,
                     fontFamily = fontFamily,
                     fontStyle = fontStyle,
-                    maxLines = 1,
+                    lineHeight = if (isFloating) 12.sp else 14.sp,
+                    style = suggestionChipTextStyle(),
+                    textAlign = TextAlign.Center,
+                    maxLines = if (lines.size > 1) 2 else 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
         }
     }
 }
+
+/** Jumlah karakter maksimal per baris pada kolom saran. */
+internal const val SUGGESTION_LABEL_EDGE_CHARS = 15
+
+/**
+ * Baris teks kolom saran, maksimal [SUGGESTION_LABEL_EDGE_CHARS] karakter per baris.
+ * - Hingga 15 karakter: satu baris.
+ * - 16 sampai 30 karakter: dua baris, dipisah di karakter ke-15 (tidak ada yang terpotong).
+ * - Lebih dari 30: baris atas = 14 karakter awal + "…", baris bawah = 15 karakter akhir.
+ * Hanya tampilan: pintasan tap dan teks sisipan tetap teks penuh.
+ */
+internal fun suggestionChipLines(text: String): List<String> {
+    val edge = SUGGESTION_LABEL_EDGE_CHARS
+    if (text.length <= edge) return listOf(text)
+    if (text.length <= edge * 2) return listOf(text.take(edge), text.drop(edge))
+    return listOf(text.take(edge - 1) + "…", text.takeLast(edge))
+}
+
+/** Teks kolom saran dirapatkan: spasi font atas dan bawah dibuang agar huruf dekat tepi chip. */
+internal fun suggestionChipTextStyle(): TextStyle = TextStyle(
+    lineHeightStyle = LineHeightStyle(
+        alignment = LineHeightStyle.Alignment.Center,
+        trim = LineHeightStyle.Trim.Both
+    )
+)
 
 private const val SUGGESTION_COLUMNS_PER_PAGE = 3
 
@@ -1518,17 +1549,21 @@ private fun FolderWordsRow(
                 .height(chipHeight)
                 .testTag("folder_word_chip")
                 .clickable { onTap(word) }
-                .padding(horizontal = if (isFloating) 4.dp else 6.dp),
+                .padding(horizontal = if (isFloating) 1.dp else 2.dp),
             contentAlignment = Alignment.Center
         ) {
+            val lines = suggestionChipLines(word)
             Text(
-                text = word,
+                text = lines.joinToString("\n"),
                 color = palette.keyText,
                 fontSize = stripFontSize,
                 fontWeight = FontWeight.Medium,
                 fontFamily = fontFamily,
                 fontStyle = fontStyle,
-                maxLines = 1,
+                lineHeight = if (isFloating) 12.sp else 14.sp,
+                style = suggestionChipTextStyle(),
+                textAlign = TextAlign.Center,
+                maxLines = if (lines.size > 1) 2 else 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
