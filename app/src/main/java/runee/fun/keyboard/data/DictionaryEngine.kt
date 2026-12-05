@@ -243,40 +243,6 @@ object DictionaryEngine {
     }
 
     /**
-     * Teks sebelum kursor yang berakhir dengan "X." (X minimal [SITE_TOKEN_MIN_LEN] karakter), mis. "dc.".
-     * Menyarankan entri situs yang punya "X." di batas token, mis. "dc." -> "dc.console.alibabacloud.com".
-     */
-    fun findSiteDotChoices(
-        textBeforeCursor: String,
-        personalEntries: List<PersonalDictionaryEntry>,
-        personality: Map<String, WordPersonalityStat> = emptyMap(),
-        nowMillis: Long = System.currentTimeMillis()
-    ): List<FolderChoice> {
-        val text = textBeforeCursor.lowercase(Locale.ROOT)
-        if (!text.endsWith(".")) return emptyList()
-        val token = text.dropLast(1).takeLastWhile { isSiteTokenChar(it) }
-        if (token.length < SITE_TOKEN_MIN_LEN) return emptyList()
-        val key = "$token."
-        val matches = ArrayList<PersonalDictionaryEntry>()
-        for (entry in personalEntries) {
-            if (entry.deleted || entry.word.isBlank()) continue
-            if (SettingsRepository.normalizeFolderPath(entry.folder) != SettingsRepository.FOLDER_SITUS) continue
-            val word = displayWord(entry)
-            for (idx in word.indices) {
-                if ((idx == 0 || !isSiteTokenChar(word[idx - 1])) &&
-                    word.regionMatches(idx, key, 0, key.length, ignoreCase = true)
-                ) {
-                    matches.add(entry)
-                    break
-                }
-            }
-        }
-        return rankByUsage(matches, personality, nowMillis)
-            .map { FolderChoice(it.id, displayWord(it), displayWord(it), siteEntry = true) }
-            .distinctBy { it.insertText }
-    }
-
-    /**
      * Panjang teks di akhir [before] yang sudah diketik dan merupakan bagian [entry] yang dimulai di batas token.
      * Contoh: "v20.kur" dengan "v20.kuramanime.ing/..." -> 7; "x.dc." dengan "dc.console..." -> 3; "abv20." -> 0.
      * Dipakai untuk mengganti seluruh teks yang sudah diketik dengan entri lengkap. Mengembalikan 0 jika tidak cocok.
@@ -347,9 +313,10 @@ object DictionaryEngine {
                 (SettingsRepository.autoShortcut(SettingsRepository.FOLDER_KATA_SANDI, entry.word) == key ||
                     entry.shortcut.trim().equals(key, ignoreCase = true))
         }
+        // Tampilan disensor seperti kredensial; sisipan tetap kata sandi utuh.
         return rankByUsage(matches, personality, nowMillis)
-            .map { FolderChoice(it.id, displayWord(it)) }
-            .filter { it.word.isNotEmpty() }
+            .map { FolderChoice(it.id, maskedKredWord(displayWord(it)), displayWord(it)) }
+            .filter { it.insertText.isNotEmpty() }
     }
 
     /** Frasa BIP39 yang pintasannya cocok. Frasa yang tidak bisa dibuka dilewati. */

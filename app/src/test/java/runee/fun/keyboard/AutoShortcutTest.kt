@@ -64,7 +64,8 @@ class AutoShortcutTest {
         val trashedKred = PersonalDictionaryEntry(id = "k3", word = "old\nold.com", shortcut = "",
             folder = SettingsRepository.FOLDER_KREDENSIAL, deleted = true, updatedAtMillis = 3L)
         val result = DictionaryEngine.findShortcutMatches("kred", listOf(kred1, kred2, trashedKred))
-        assertEquals(listOf("ani", "budi"), result)
+        // Tampilan kred disensor: 5 karakter awal lalu "…".
+        assertEquals(listOf("ani…", "budi…"), result)
     }
 
     @Test
@@ -142,8 +143,9 @@ class AutoShortcutTest {
     fun websiteFromKredAppearsButPasswordDoesNot() {
         val kred = PersonalDictionaryEntry(id = "k1", word = "rahasia123\ngithub.com", shortcut = "kredgithub",
             folder = SettingsRepository.FOLDER_KREDENSIAL)
-        assertTrue(suggest("git", kred).contains("github.com"))
-        assertTrue(suggest("rah", kred).isEmpty())
+        // Saran mulai dari MIN_PREFIX_SUGGEST_LEN (5) karakter.
+        assertTrue(suggest("githu", kred).contains("github.com"))
+        assertTrue(suggest("rahas", kred).isEmpty())
     }
 
     @Test
@@ -166,7 +168,10 @@ class AutoShortcutTest {
             entries.first().copy(id = "trash", word = "Gugur", folder = SettingsRepository.FOLDER_SAMPAH),
             entries.first().copy(id = "other", word = "Admin", shortcut = "pwa")
         )
-        assertEquals((7 downTo 1).map { "Gambar $it" }, DictionaryEngine.findPagedShortcutWords("PWG", entries + excluded))
+        // Tampilan disensor 5 karakter awal lalu "…"; sisipan tetap kata utuh.
+        assertEquals(List(7) { "Gamba…" }, DictionaryEngine.findPagedShortcutWords("PWG", entries + excluded))
+        assertEquals((7 downTo 1).map { "Gambar $it" },
+            DictionaryEngine.findPagedShortcutChoices("PWG", entries + excluded).map { it.insertText })
         assertEquals("pwg", SettingsRepository.autoShortcut(SettingsRepository.FOLDER_KATA_SANDI, "Gambar 2"))
         assertTrue(DictionaryEngine.findPagedShortcutWords("pw", entries).isEmpty())
     }

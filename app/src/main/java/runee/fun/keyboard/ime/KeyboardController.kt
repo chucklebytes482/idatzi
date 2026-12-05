@@ -1003,11 +1003,6 @@ class KeyboardController(
             // Email aut/kred didahulukan: kalau tidak, saran folder situs menggantikan seluruh bilah.
             .ifEmpty { DictionaryEngine.findEmailPrefixChoices(currentWord, personalEntries) }
             .ifEmpty { DictionaryEngine.findSiteTokenChoices(currentWord, personalEntries, nowMillis = now) }
-            .ifEmpty {
-                // Setelah titik kata aktif kosong; cek "X." di teks sebelum kursor, mis. "dc.".
-                if (currentWord.isEmpty()) DictionaryEngine.findSiteDotChoices(target.getTextBeforeCursor(64), personalEntries, nowMillis = now)
-                else emptyList()
-            }
         if (folderChoices.isNotEmpty()) {
             // Salinan sama (pw, kred, num) digabung; frasa dengan kata pertama sama tetap tampil, labelnya diberi (n).
             val unique = folderChoices.distinctBy { it.insertText }

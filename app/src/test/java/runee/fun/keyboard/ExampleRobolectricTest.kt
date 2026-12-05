@@ -1712,7 +1712,8 @@ class ExampleRobolectricTest {
         composeRule.onNodeWithTag("key_w").performClick()
         composeRule.waitForIdle()
         assertEquals("pw", buffer)
-        composeRule.onNodeWithText("Rahasia!2026").assertIsDisplayed().performClick()
+        // Bilah menampilkan 5 karakter awal lalu "…"; sisipan tetap kata sandi utuh.
+        composeRule.onNodeWithText("Rahas…").assertIsDisplayed().performClick()
         composeRule.waitForIdle()
 
         // Replaces "pw" cleanly with NO trailing space

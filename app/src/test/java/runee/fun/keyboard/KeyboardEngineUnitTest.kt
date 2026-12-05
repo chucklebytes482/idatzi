@@ -497,7 +497,7 @@ class KeyboardEngineUnitTest {
 
     @Test
     fun dictionaryEngine_prefixBucketKeepsAllWordsSoPersonalityCanRankThem() {
-        // Lebih dari 32 kata dengan awalan "kan": kata yang paling sering dipakai di urutan terakhir tetap harus muncul.
+        // Lebih dari 32 kata dengan awalan "kanto" (saran prefix mulai 5 karakter): kata yang paling sering dipakai di urutan terakhir tetap harus muncul.
         val personal = (1..40).map {
             PersonalDictionaryEntry(id = "k$it", word = "kanto$it", updatedAtMillis = it.toLong())
         } + PersonalDictionaryEntry(id = "utama", word = "Kantor utama", updatedAtMillis = 0L)
@@ -505,7 +505,7 @@ class KeyboardEngineUnitTest {
             "kantor utama" to WordPersonalityStat(word = "Kantor utama", usageCount = 50, lastUsedMillis = 1_000L)
         )
         val suggestions = DictionaryEngine.getSuggestions(
-            currentWord = "kan",
+            currentWord = "kanto",
             previousWord = "",
             personalEntries = personal,
             personality = personality,
@@ -1025,17 +1025,10 @@ class KeyboardEngineUnitTest {
     }
 
     @Test
-    fun siteFolder_dotAfterFiveCharTokenSuggestsEntryAndReplacesTypedDot() {
+    fun siteFolder_typedDotPrefixIsReplacedBySiteEntry() {
         val konsol = siteEntry.copy(id = "dc1", word = "konsol.alibabacloud.com")
-        val entries = listOf(siteEntry, konsol)
-        assertEquals(listOf(konsol.word), DictionaryEngine.findSiteDotChoices("konsol.", entries).map { it.insertText })
-        assertEquals(listOf(konsol.word), DictionaryEngine.findSiteDotChoices("buka x.konsol.", entries).map { it.insertText })
         assertEquals(7, DictionaryEngine.typedSiteSpanLength("konsol.", konsol.word))
         assertEquals(7, DictionaryEngine.typedSiteSpanLength("x.konsol.", konsol.word))
-        // Token kurang dari 5 karakter tidak cukup; entri tanpa "konsol." tidak cocok.
-        assertTrue(DictionaryEngine.findSiteDotChoices("kons.", entries).isEmpty())
-        assertTrue(DictionaryEngine.findSiteDotChoices("konsol", entries).isEmpty())
-        assertTrue(DictionaryEngine.findSiteDotChoices("xyzab.", entries).isEmpty())
     }
 
     @Test
