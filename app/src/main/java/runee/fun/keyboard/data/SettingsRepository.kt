@@ -291,7 +291,12 @@ class SettingsRepository(
                 // Entri tersimpan terkunci (termasuk env lama tanpa website).
                 wordStored = existing.word
             } else {
-                wordStored = trimmedWord
+                // priv dan snip: awalan web (https://www., https://, www.) dibuang saat disimpan.
+                wordStored = if (targetFolder == FOLDER_PRIBADI || targetFolder == FOLDER_BALASAN_CEPAT) {
+                    stripWebPrefix(trimmedWord)
+                } else {
+                    trimmedWord
+                }
                 require(wordStored.isNotEmpty()) { KeyboardApp.getString(R.string.err_word_required) }
                 if (targetFolder == FOLDER_KATA_SANDI && existing == null) {
                     require(wordStored.codePointCount(0, wordStored.length) >= MIN_KATA_SANDI_CHARS) {
@@ -773,6 +778,16 @@ class SettingsRepository(
         /** Folder umum yang semua fieldnya (termasuk kata) boleh diubah setelah disimpan. */
         val OPEN_FIELD_FOLDERS = setOf(FOLDER_NOMOR, FOLDER_PRIBADI, FOLDER_BALASAN_CEPAT)
         private val EMAIL_REGEX = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+        private val WEB_PREFIX_REGEX = Regex("^(https://www\\.|https://|www\\.)", RegexOption.IGNORE_CASE)
+
+        /**
+         * Buang awalan web di awal entri: "https://www.", "https://", atau "www." (tanpa membedakan huruf).
+         * "https://www.contoh.com/a" -> "contoh.com/a". Teks lain tidak diubah.
+         */
+        internal fun stripWebPrefix(word: String): String {
+            val stripped = WEB_PREFIX_REGEX.replaceFirst(word, "")
+            return if (stripped == word) word else stripped.trim()
+        }
 
         val PRIMARY_FOLDERS: List<String> = listOf(
             FOLDER_A2F,
