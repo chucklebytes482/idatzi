@@ -577,8 +577,7 @@ class SettingsRepository(
                 // Entri tersimpan terkunci (termasuk kred lama tanpa website).
                 wordStored = existing.word
             } else {
-                // Folder site: awalan https://, http://, www. dibuang.
-                wordStored = if (targetFolder == FOLDER_SITUS) stripSitePrefix(trimmedWord) else trimmedWord
+                wordStored = trimmedWord
                 require(wordStored.isNotEmpty()) { KeyboardApp.getString(R.string.err_word_required) }
                 if (targetFolder == FOLDER_KATA_SANDI && existing == null) {
                     require(wordStored.codePointCount(0, wordStored.length) >= MIN_KATA_SANDI_CHARS) {
@@ -589,9 +588,6 @@ class SettingsRepository(
                     require(wordStored.count { it.isDigit() } >= MIN_NOMOR_DIGITS) {
                         KeyboardApp.getString(R.string.err_number_min, MIN_NOMOR_DIGITS)
                     }
-                }
-                if (targetFolder == FOLDER_SITUS && (existing == null || wordStored != existing.word)) {
-                    require(isSiteUrl(wordStored)) { KeyboardApp.getString(R.string.err_site_not_url) }
                 }
             }
 
@@ -1059,8 +1055,6 @@ class SettingsRepository(
         const val MIN_KATA_SANDI_CHARS = 10
         /** Entri baru di folder num (atau yang dipindah ke num) wajib punya minimal 10 digit. */
         const val MIN_NOMOR_DIGITS = 10
-        /** Teks sebelum dan sesudah titik pertama pada alamat folder site minimal 2 karakter. */
-        const val MIN_SITE_PART_CHARS = 2
         /** Frasa pemulihan BIP39. Judul = kata pertama (tetap) + label opsional; frasa tersimpan terenkripsi. */
         const val FOLDER_FRASA = "frasa"
         const val FOLDER_KREDENSIAL = "kred"
@@ -1087,11 +1081,8 @@ class SettingsRepository(
             nowMillis - lastCleanupMillis >= TOMBSTONE_CLEANUP_INTERVAL_MILLIS
         const val FOLDER_BALASAN_CEPAT = "bc"
 
-        /** Folder "site" di root (Utama). Hanya kolom kata (tanpa pintasan, tanpa web). Dikunci seperti folder utama. */
-        const val FOLDER_SITUS = "site"
-
         /** Folder umum yang semua fieldnya (termasuk kata) boleh diubah setelah disimpan. */
-        val OPEN_FIELD_FOLDERS = setOf(FOLDER_NOMOR, FOLDER_PRIBADI, FOLDER_BALASAN_CEPAT, FOLDER_SITUS)
+        val OPEN_FIELD_FOLDERS = setOf(FOLDER_NOMOR, FOLDER_PRIBADI, FOLDER_BALASAN_CEPAT)
         private val EMAIL_REGEX = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 
         val PRIMARY_FOLDERS: List<String> = listOf(
@@ -1230,34 +1221,7 @@ class SettingsRepository(
 
         fun isPrimaryFolder(name: String?): Boolean {
             val norm = normalizeFolderPath(name)
-            return norm in PRIMARY_FOLDERS || norm == FOLDER_SITUS
-        }
-
-        /** Awalan yang dibuang saat menyimpan entri folder site: https://, http://, www. (tanpa peduli huruf besar/kecil). */
-        private val SITE_PREFIX_REGEX = Regex("^(https?://)?(www\\.)?", RegexOption.IGNORE_CASE)
-
-        /** Membuang awalan https://, http://, www., titik di akhir host, dan "/" di akhir. */
-        fun stripSitePrefix(raw: String): String {
-            val noPrefix = raw.trim().replace(SITE_PREFIX_REGEX, "").trim()
-            val host = noPrefix.substringBefore('/').trimEnd('.')
-            val path = noPrefix.substringAfter('/', "")
-            return if (noPrefix.contains('/')) "$host/$path".trimEnd('/').trim() else host.trim()
-        }
-
-        /**
-         * Entri folder site harus berbentuk URL. Nama host (sebelum "/") dibelah di titik pertama:
-         * teks sebelum titik dan teks sesudah titik (titik di akhir diabaikan) masing-masing minimal
-         * [MIN_SITE_PART_CHARS] karakter.
-         * Contoh: "runee.fun.site" valid, "v20.kuramanime." valid, "kuramanime", "ab.ing" dan "ab.kuramanime.ing" tidak.
-         */
-        fun isSiteUrl(stored: String): Boolean {
-            val host = stored.substringBefore('/')
-            val firstDot = host.indexOf('.')
-            if (firstDot < 0) return false
-            val before = host.substring(0, firstDot)
-            val after = host.substring(firstDot + 1).trimEnd('.')
-            return before.codePointCount(0, before.length) >= MIN_SITE_PART_CHARS &&
-                after.codePointCount(0, after.length) >= MIN_SITE_PART_CHARS
+            return norm in PRIMARY_FOLDERS
         }
 
         /** Folder auto-pintasan: pintasan dibuat ulang saat entri ditambah atau diubah di sini. */
@@ -1325,8 +1289,6 @@ class SettingsRepository(
 
         fun normalizeFolderPath(raw: String?): String {
             if (raw.isNullOrBlank()) return ""
-            // Folder site dikenali tanpa memperhatikan huruf besar/kecil.
-            if (raw.trim().lowercase(Locale.ROOT) == FOLDER_SITUS) return FOLDER_SITUS
             val cleaned = raw.replace('\\', ' ')
                 .replace('/', ' ')
                 .trim()
@@ -1373,7 +1335,6 @@ class SettingsRepository(
         ): List<String> {
             val orderedAll = linkedSetOf<String>()
             orderedAll.addAll(PRIMARY_FOLDERS)
-            orderedAll.add(FOLDER_SITUS)
 
             explicitFolders.forEach { raw ->
                 val norm = normalizeFolderPath(raw)
@@ -1386,14 +1347,12 @@ class SettingsRepository(
                 }
             }
 
-            // Urutan tetap: folder utama, lalu site tepat di bawah bc (keduanya di root).
-            val pinned = PRIMARY_FOLDERS.flatMap { p -> if (p == FOLDER_BALASAN_CEPAT) listOf(p, FOLDER_SITUS) else listOf(p) }
             val result = ArrayList<String>(orderedAll.size)
-            pinned.forEach { p ->
+            PRIMARY_FOLDERS.forEach { p ->
                 if (orderedAll.contains(p)) result.add(p)
             }
             orderedAll.forEach { path ->
-                if (path !in pinned) {
+                if (path !in PRIMARY_FOLDERS) {
                     result.add(path)
                 }
             }

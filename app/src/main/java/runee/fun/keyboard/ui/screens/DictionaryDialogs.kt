@@ -132,9 +132,6 @@ internal fun DictionaryEntryDialog(
     val fieldsLocked = !isNew && !openFolder
     // Folder pw/aut/kred: pintasan otomatis.
     val shortcutLockedFolder = SettingsRepository.isShortcutLockedFolder(folder)
-    // Folder site: hanya kolom kata, tanpa pintasan.
-    val siteFolder = SettingsRepository.normalizeFolderPath(folder) == SettingsRepository.FOLDER_SITUS
-    val shortcutHidden = shortcutLockedFolder || siteFolder
     val savedLockedFolder = !isNew && shortcutLockedFolder && !isA2f && !isFrasa
     // A2F (aut): website hanya bisa diisi selama masih kosong; setelah tersimpan terkunci.
     val a2fSavedWebsiteBlank = isA2f && !isNew &&
@@ -316,7 +313,7 @@ internal fun DictionaryEntryDialog(
                     }
                 }
                 // Pintasan otomatis (pw, aut, kred) tidak menampilkan kolom pintasan. Hanya folder lain yang punya kolom pintasan.
-                if (!shortcutHidden) {
+                if (!shortcutLockedFolder) {
                     Box(modifier = Modifier.fillMaxWidth()) {
                     OutlinedTextField(
                         value = shortcut,

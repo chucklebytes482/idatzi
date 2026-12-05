@@ -109,32 +109,4 @@ class SharedShortcutRepositoryTest {
         val saved = repository.dictionaryFlow.first().single { it.folder == "num" }
         assertEquals("0812-3456-78", saved.word)
     }
-
-    @Test
-    fun siteEntryMustLookLikeUrl() = runTest {
-        val dir = temporaryFolder.newFolder()
-        val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) {
-            dir.resolve("dictionary.preferences_pb")
-        }
-        val repository = SettingsRepository(dataStore)
-        for (bad in listOf("kuramanime", "a.ing", "ab.k", "v20.k")) {
-            try {
-                repository.upsertDictionaryEntry(bad, "", "id-ID", folder = "site")
-                fail("Entri site \"$bad\" seharusnya ditolak")
-            } catch (_: IllegalArgumentException) {
-            }
-        }
-        assertTrue(repository.dictionaryFlow.first().none { it.folder == "site" })
-
-        repository.upsertDictionaryEntry(
-            "https://www.v20.kuramanime.ing/quick/ongoing?order_by=updated", "", "id-ID", folder = "site"
-        )
-        repository.upsertDictionaryEntry("runee.fun.site/", "", "id-ID", folder = "site")
-        repository.upsertDictionaryEntry("v20.kuramanime.", "", "id-ID", folder = "site")
-        val saved = repository.dictionaryFlow.first().filter { it.folder == "site" }.map { it.word }.toSet()
-        assertEquals(
-            setOf("v20.kuramanime.ing/quick/ongoing?order_by=updated", "runee.fun.site", "v20.kuramanime"),
-            saved
-        )
-    }
 }

@@ -158,7 +158,6 @@
     <string name="err_word_required">Kata wajib diisi.</string>
     <string name="err_password_min">Entri kata sandi harus minimal %1$s karakter.</string>
     <string name="err_number_min">Entri nomor harus minimal %1$s digit.</string>
-    <string name="err_site_not_url">Bukan URL: teks sebelum dan sesudah titik pertama harus minimal 2 karakter.</string>
     <string name="err_cred_site_required">Website kred wajib diisi.</string>
     <string name="err_cred_email_required">Email kred wajib diisi dengan benar.</string>
     <string name="err_entry_exists">Entri sudah ada di Kamus Pribadi.</string>

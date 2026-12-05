@@ -699,8 +699,7 @@ class KeyboardController(
             choice?.insertText ?: word,
             settings,
             personalEntries,
-            seedActiveWord = false,
-            replacesTypedSiteStart = choice?.siteEntry == true
+            seedActiveWord = false
         )
     }
 
@@ -708,11 +707,10 @@ class KeyboardController(
         word: String,
         settings: KeyboardSettings,
         personalEntries: List<PersonalDictionaryEntry>,
-        seedActiveWord: Boolean = true,
-        replacesTypedSiteStart: Boolean = false
+        seedActiveWord: Boolean = true
     ) {
         val styled = formatOutput(word, settings)
-        if (replacesTypedSiteStart) replaceSiteEntryForSuggestion(styled) else replaceCurrentWordForSuggestion(styled)
+        replaceCurrentWordForSuggestion(styled)
         clearSelectedPreview()
         clearLivePreviewBuffer()
         if (isPasswordField || !seedActiveWord) {
@@ -743,16 +741,6 @@ class KeyboardController(
         clearLocalWordBuffer()
         clearLivePreviewBuffer()
         applySuggestionResult(personalEntries)
-    }
-
-    /**
-     * Tap entri situs: ganti token yang diketik beserta awalan entri yang sudah ada sebelumnya
-     * (mis. "v20.kur" menjadi "v20.kuramanime.ing/...", bukan "v20.v20.kuramanime.ing/...").
-     */
-    private fun replaceSiteEntryForSuggestion(commitValue: String) {
-        val typedLen = DictionaryEngine.typedSiteSpanLength(target.getTextBeforeCursor(64), commitValue)
-        if (typedLen > 0) target.replaceWordBeforeCursor(typedLen, commitValue)
-        else replaceCurrentWordForSuggestion(commitValue)
     }
 
     private fun replaceCurrentWordForSuggestion(commitValue: String) {
@@ -1000,9 +988,7 @@ class KeyboardController(
         val shortcutChoices = DictionaryEngine.findPagedShortcutChoices(currentWord, personalEntries, nowMillis = now)
         val folderChoices = if (shortcutChoices.isNotEmpty() || isPasswordField) shortcutChoices
         else DictionaryEngine.findFolderEntryChoices(currentWord, personalEntries, nowMillis = now)
-            // Email aut/kred didahulukan: kalau tidak, saran folder situs menggantikan seluruh bilah.
             .ifEmpty { DictionaryEngine.findEmailPrefixChoices(currentWord, personalEntries) }
-            .ifEmpty { DictionaryEngine.findSiteTokenChoices(currentWord, personalEntries, nowMillis = now) }
         if (folderChoices.isNotEmpty()) {
             // Salinan sama (pw, kred, num) digabung; frasa dengan kata pertama sama tetap tampil, labelnya diberi (n).
             val unique = folderChoices.distinctBy { it.insertText }

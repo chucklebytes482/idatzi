@@ -827,7 +827,7 @@ class KeyboardEngineUnitTest {
             entries = emptyList()
         )
         assertEquals(
-            listOf("aut", "kred", "pw", "frasa", "num", "prib", "bc", "site", "tras", "Kerja"),
+            listOf("aut", "kred", "pw", "frasa", "num", "prib", "bc", "tras", "Kerja"),
             ordered
         )
     }
@@ -980,89 +980,6 @@ class KeyboardEngineUnitTest {
         // Shift cepat setelah huruf pertama harus Shift biasa, bukan Caps Lock.
         controller.onShiftTap()
         assertEquals(ShiftState.SHIFTED, controller.shiftState)
-    }
-
-    private val siteEntry = PersonalDictionaryEntry(
-        id = "site1",
-        word = "v20.kuramanime.ing/quick/ongoing?order_by=updated",
-        folder = SettingsRepository.FOLDER_SITUS,
-        updatedAtMillis = 1L
-    )
-
-    @Test
-    fun siteFolder_tokenAfterDotOrSlashSuggestsEntryWithoutDuplicatingTypedText() {
-        val entries = listOf(siteEntry)
-        val full = siteEntry.word
-        val kur = DictionaryEngine.findSiteTokenChoices("kuram", entries)
-        assertEquals(listOf(full), kur.map { it.word })
-        assertEquals(listOf(full), kur.map { it.insertText })
-        assertTrue(kur.all { it.siteEntry })
-        assertEquals(
-            listOf(full),
-            DictionaryEngine.findSiteTokenChoices("quick", entries).map { it.insertText }
-        )
-        assertEquals(
-            listOf(full),
-            DictionaryEngine.findSiteTokenChoices("updat", entries).map { it.insertText }
-        )
-        // Minimal 5 karakter, awalan lebih panjang juga cocok.
-        assertEquals(
-            listOf(full),
-            DictionaryEngine.findSiteTokenChoices("kurama", entries).map { it.insertText }
-        )
-        assertTrue(DictionaryEngine.findSiteTokenChoices("kura", entries).isEmpty())
-    }
-
-    @Test
-    fun siteFolder_typedSiteSpanLengthCountsTypedTextThatStartsAnEntryAtTokenBoundary() {
-        val full = siteEntry.word
-        assertEquals(4, DictionaryEngine.typedSiteSpanLength("v20.", full))
-        assertEquals(7, DictionaryEngine.typedSiteSpanLength("v20.kur", full))
-        assertEquals(0, DictionaryEngine.typedSiteSpanLength("", full))
-        assertEquals(4, DictionaryEngine.typedSiteSpanLength("x.v20.", full))
-        assertEquals(0, DictionaryEngine.typedSiteSpanLength("abv20.", full))
-        assertEquals(0, DictionaryEngine.typedSiteSpanLength("www.", full))
-    }
-
-    @Test
-    fun siteFolder_typedDotPrefixIsReplacedBySiteEntry() {
-        val konsol = siteEntry.copy(id = "dc1", word = "konsol.alibabacloud.com")
-        assertEquals(7, DictionaryEngine.typedSiteSpanLength("konsol.", konsol.word))
-        assertEquals(7, DictionaryEngine.typedSiteSpanLength("x.konsol.", konsol.word))
-    }
-
-    @Test
-    fun siteFolder_firstTokenUsesWholeWordSuggestionAndShortInputIsIgnored() {
-        val entries = listOf(siteEntry)
-        // Kata pertama ditangani saran kata biasa (awalan utuh), bukan jalur token.
-        assertTrue(DictionaryEngine.findSiteTokenChoices("v20", entries).isEmpty())
-        assertTrue(DictionaryEngine.getSuggestions("v20.ku", "", entries).suggestions.contains(siteEntry.word))
-        // Token setelah titik mulai dari 5 karakter; kurang dari itu tidak menampilkan apa pun.
-        assertEquals(listOf(siteEntry.word), DictionaryEngine.findSiteTokenChoices("kuram", entries).map { it.insertText })
-        assertTrue(DictionaryEngine.findSiteTokenChoices("kura", entries).isEmpty())
-        assertTrue(DictionaryEngine.findSiteTokenChoices("k", entries).isEmpty())
-    }
-
-    @Test
-    fun nonSiteFolder_isNotTokenIndexed() {
-        val entry = siteEntry.copy(id = "p1", folder = SettingsRepository.FOLDER_PRIBADI)
-        assertTrue(DictionaryEngine.findSiteTokenChoices("kuram", listOf(entry)).isEmpty())
-    }
-
-    @Test
-    fun siteFolder_typingAfterDotShowsEntryAndTapInsertsTail() {
-        var tf = TextFieldValue("")
-        val settings = KeyboardSettings()
-        val entries = listOf(siteEntry)
-        val controller = KeyboardController(
-            TextFieldImeTarget(getValue = { tf }, setValue = { tf = it })
-        )
-
-        "v20.kuram".forEach { controller.onCharacterTap(it.toString(), settings, entries) }
-        assertEquals(listOf(siteEntry.word), controller.folderSuggestions)
-
-        controller.onFolderWordTap(controller.folderSuggestions.first(), settings, entries)
-        assertEquals(siteEntry.word, tf.text)
     }
 
     @Test

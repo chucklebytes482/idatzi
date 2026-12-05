@@ -16,9 +16,7 @@ data class SuggestionResult(
 data class FolderChoice(
     val entryId: String,
     val word: String,
-    val insertText: String = word,
-    /** Entri folder situs: tap harus mengganti awalan yang sudah diketik dengan seluruh entri. */
-    val siteEntry: Boolean = false
+    val insertText: String = word
 )
 
 /** Akun aut/kred dengan label domain dan huruf pertama email yang sudah dihitung. */
@@ -30,10 +28,8 @@ object DictionaryEngine {
         java.util.Collections.unmodifiableList(emptyList<PersonalDictionaryEntry>()).javaClass
 
     private const val MAX_INDEX_PREFIX_LEN = 16
-    /** Saran kata dari kamus pribadi dan saran email/situs baru muncul setelah sekian karakter diketik. */
+    /** Saran kata dari kamus pribadi dan saran email baru muncul setelah sekian karakter diketik. */
     const val MIN_PREFIX_SUGGEST_LEN = 5
-    /** Token setelah titik (mis. "dc.") atau token situs mulai disarankan dari sekian karakter. */
-    const val SITE_TOKEN_MIN_LEN = 5
     /** Jumlah karakter awal kata sandi kredensial yang ditampilkan; sisanya disensor dengan "…". */
     const val KRED_VISIBLE_CHARS = 5
 
@@ -202,66 +198,6 @@ object DictionaryEngine {
             .distinctBy { it.word }
     }
 
-    /** Karakter yang dianggap bagian dari satu token situs. Titik, garis miring, ?, =, & dan : memisahkan token. */
-    private fun isSiteTokenChar(c: Char): Boolean =
-        c.isLetterOrDigit() || c == '_' || c == '-' || c == '\''
-
-    /**
-     * Entri folder `site` (mis. "v20.kuramanime.ing/quick/ongoing?order_by=updated") yang token-nya diawali [currentWord].
-     * Token dipisah oleh karakter non-kata (titik, garis miring, ?, =, dst.). Hanya token setelah karakter pertama
-     * yang dicek; kecocokan dari awal kata sudah dilayani saran kata biasa. Butuh minimal [SITE_TOKEN_MIN_LEN] karakter.
-     * Label dan teks sisipan = seluruh entri. Tap menggantikan teks yang sudah diketik (lihat [typedSiteSpanLength]).
-     */
-    fun findSiteTokenChoices(
-        currentWord: String,
-        personalEntries: List<PersonalDictionaryEntry>,
-        personality: Map<String, WordPersonalityStat> = emptyMap(),
-        nowMillis: Long = System.currentTimeMillis()
-    ): List<FolderChoice> {
-        val key = currentWord.trim().lowercase(Locale.ROOT)
-        if (key.length < SITE_TOKEN_MIN_LEN || !key.all { isSiteTokenChar(it) }) return emptyList()
-        val matches = ArrayList<PersonalDictionaryEntry>()
-        for (entry in personalEntries) {
-            if (entry.deleted || entry.word.isBlank()) continue
-            if (SettingsRepository.normalizeFolderPath(entry.folder) != SettingsRepository.FOLDER_SITUS) continue
-            val word = displayWord(entry)
-            var prevIsTokenChar = false
-            for (idx in word.indices) {
-                val isTokenChar = isSiteTokenChar(word[idx])
-                if (isTokenChar && !prevIsTokenChar && idx > 0 &&
-                    word.regionMatches(idx, key, 0, key.length, ignoreCase = true)
-                ) {
-                    matches.add(entry)
-                    break
-                }
-                prevIsTokenChar = isTokenChar
-            }
-        }
-        return rankByUsage(matches, personality, nowMillis)
-            .map { FolderChoice(it.id, displayWord(it), displayWord(it), siteEntry = true) }
-            .distinctBy { it.insertText }
-    }
-
-    /**
-     * Panjang teks di akhir [before] yang sudah diketik dan merupakan bagian [entry] yang dimulai di batas token.
-     * Contoh: "v20.kur" dengan "v20.kuramanime.ing/..." -> 7; "x.dc." dengan "dc.console..." -> 3; "abv20." -> 0.
-     * Dipakai untuk mengganti seluruh teks yang sudah diketik dengan entri lengkap. Mengembalikan 0 jika tidak cocok.
-     */
-    fun typedSiteSpanLength(before: String, entry: String): Int {
-        val text = before.lowercase(Locale.ROOT)
-        val target = entry.lowercase(Locale.ROOT)
-        for (len in minOf(text.length, target.length) downTo 1) {
-            val start = text.length - len
-            if (start > 0 && isSiteTokenChar(text[start - 1])) continue
-            for (p in target.indices) {
-                if (p + len > target.length) break
-                if (p > 0 && isSiteTokenChar(target[p - 1])) continue
-                if (target.regionMatches(p, text, start, len)) return len
-            }
-        }
-        return 0
-    }
-
     /**
      * Mengetik persis nama folder [SettingsRepository.FOLDER_NOMOR] ("num") menampilkan semua kata di folder itu.
      * Kosong untuk kata lain.
@@ -339,7 +275,7 @@ object DictionaryEngine {
 
     /**
      * Saran email untuk teks yang sudah diketik sepanjang [MIN_PREFIX_SUGGEST_LEN] karakter atau lebih,
-     * mis. "joh" -> johnny@mail.com dari aut atau kred. Dipakai bilah saran sebelum saran situs.
+     * mis. "joh" -> johnny@mail.com dari aut atau kred.
      */
     fun findEmailPrefixChoices(
         currentWord: String,
