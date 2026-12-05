@@ -204,7 +204,7 @@ class SettingsRepository(
     }
 
     /**
-     * Sekali jalan: pintasan A2F pindah ke format `aut` + domain utama (autgoogle; dulu autgoogle.com).
+     * Sekali jalan: pintasan A2F pindah ke format `totp` + domain utama (totpgoogle; dulu autgoogle.com).
      * Hanya entri A2F yang dibuat ulang; folder lain tidak disentuh.
      */
     private suspend fun migrateA2fShortcutsV3() {
@@ -303,7 +303,7 @@ class SettingsRepository(
     }
 
     /**
-     * Sekali jalan: folder utama `frasa` (BIP39). Entri lama di folder kustom bernama frasa
+     * Sekali jalan: folder utama `phrs` (BIP39). Entri lama di folder kustom bernama frasa
      * kini ikut folder utama. Frasa yang valid dienkripsi (judul = kata pertama, pintasan dibuat ulang).
      * Entri yang bukan frasa valid dipindah ke Sampah tanpa asal, supaya tidak ada data yang hilang diam-diam.
      */
@@ -338,8 +338,8 @@ class SettingsRepository(
     }
 
     /**
-     * Sekali jalan: pintasan kredensial pindah ke `kred` + domain utama website (dulu kredgithub.com, sekarang kredgithub).
-     * Entri lama tanpa website tidak punya pintasan lagi, tetapi tetap ada dan tetap bisa dilihat lewat "kred".
+     * Sekali jalan: pintasan kredensial pindah ke `env` + domain utama website (dulu kredgithub.com, sekarang envgithub).
+     * Entri lama tanpa website tidak punya pintasan lagi, tetapi tetap ada dan tetap bisa dilihat lewat "env".
      */
     private suspend fun migrateKredShortcutsV4() {
         val now = System.currentTimeMillis()
@@ -357,7 +357,7 @@ class SettingsRepository(
 
     /**
      * Sekali jalan: pintasan kredensial dapat huruf pertama email (kredgithub -> kredgithubb), sama seperti aut.
-     * Hanya entri kred yang dibuat ulang. Pintasan kredensial lama tanpa huruf tetap bisa dicari lewat domain saja.
+     * Hanya entri env yang dibuat ulang. Pintasan kredensial lama tanpa huruf tetap bisa dicari lewat domain saja.
      */
     private suspend fun migrateKredEmailShortcutsV10() {
         val now = System.currentTimeMillis()
@@ -574,7 +574,7 @@ class SettingsRepository(
                 // Kata, domain utama, dan email disimpan bersama: "kata\ndomain\nemail".
                 wordStored = "$trimmedWord\n$cleanSite\n$cleanEmail"
             } else if (existing != null && normalizeFolderPath(existing.folder) !in OPEN_FIELD_FOLDERS) {
-                // Entri tersimpan terkunci (termasuk kred lama tanpa website).
+                // Entri tersimpan terkunci (termasuk env lama tanpa website).
                 wordStored = existing.word
             } else {
                 wordStored = trimmedWord
@@ -762,7 +762,7 @@ class SettingsRepository(
     }
 
     /**
-     * Generate ulang pintasan otomatis untuk semua entri aktif di folder pw, aut, dan kred.
+     * Generate ulang pintasan otomatis untuk semua entri aktif di folder pwd, totp, dan env.
      * Mengembalikan jumlah entri yang berubah.
      */
     suspend fun regenerateAutoShortcuts(): Int {
@@ -1049,17 +1049,17 @@ class SettingsRepository(
         /** Semua folder yang sudah dihapus. Tidak masuk daftar folder dan tidak bisa dibuat atau diganti nama. */
         private val FOLDER_DIHAPUS = setOf(FOLDER_GMAIL_DIHAPUS, FOLDER_WEB_DIHAPUS)
         const val FOLDER_NOMOR = "num"
-        const val FOLDER_PRIBADI = "prib"
-        const val FOLDER_KATA_SANDI = "pw"
-        /** Minimal panjang (karakter) kata sandi baru di folder pw. Entri lama yang lebih pendek tetap ada. */
+        const val FOLDER_PRIBADI = "priv"
+        const val FOLDER_KATA_SANDI = "pwd"
+        /** Minimal panjang (karakter) kata sandi baru di folder pwd. Entri lama yang lebih pendek tetap ada. */
         const val MIN_KATA_SANDI_CHARS = 10
         /** Entri baru di folder num (atau yang dipindah ke num) wajib punya minimal 10 digit. */
         const val MIN_NOMOR_DIGITS = 10
         /** Frasa pemulihan BIP39. Judul = kata pertama (tetap) + label opsional; frasa tersimpan terenkripsi. */
-        const val FOLDER_FRASA = "frasa"
-        const val FOLDER_KREDENSIAL = "kred"
-        const val FOLDER_A2F = "aut"
-        const val FOLDER_SAMPAH = "tras"
+        const val FOLDER_FRASA = "phrs"
+        const val FOLDER_KREDENSIAL = "env"
+        const val FOLDER_A2F = "totp"
+        const val FOLDER_SAMPAH = "tmp"
 
         /** Entri di Sampah dihapus otomatis setelah 7 hari sejak dipindah ke Sampah. */
         const val TRASH_AUTO_PURGE_MILLIS = 7L * 24 * 60 * 60 * 1000
@@ -1079,7 +1079,7 @@ class SettingsRepository(
 
         fun tombstoneCleanupDue(lastCleanupMillis: Long, nowMillis: Long): Boolean =
             nowMillis - lastCleanupMillis >= TOMBSTONE_CLEANUP_INTERVAL_MILLIS
-        const val FOLDER_BALASAN_CEPAT = "bc"
+        const val FOLDER_BALASAN_CEPAT = "snip"
 
         /** Folder umum yang semua fieldnya (termasuk kata) boleh diubah setelah disimpan. */
         val OPEN_FIELD_FOLDERS = setOf(FOLDER_NOMOR, FOLDER_PRIBADI, FOLDER_BALASAN_CEPAT)
@@ -1098,18 +1098,18 @@ class SettingsRepository(
 
         /**
          * Dasar pintasan otomatis (prefix folder + huruf). Folder gm sudah dihapus.
-         * pw + huruf/angka pertama kata (Github -> pwg)
-         * aut + nama domain utama tanpa TLD + huruf pertama email (word = "email\nwebsite"; budi@x.com + github.com -> autgithubb; myaccount.google.com + anisa@x.com -> autgooglea). Huruf pertama yang dipakai adalah huruf atau angka pertama email, kecil. Kosong jika website kosong.
-         * kred + nama domain utama tanpa TLD + huruf pertama email (word = "kata\nwebsite\nemail"; github.com + budi@x.com -> kredgithubb; tanpa email -> kredgithub). Kosong jika website kosong.
-         * frasa + huruf pertama kata pertama frasa (judul = "kata pertama\nlabel"; abandon -> frasaa).
+         * pwd + huruf/angka pertama kata (Github -> pwdg)
+         * totp + nama domain utama tanpa TLD + huruf pertama email (word = "email\nwebsite"; budi@x.com + github.com -> totpgithubb; myaccount.google.com + anisa@x.com -> totpgooglea). Huruf pertama yang dipakai adalah huruf atau angka pertama email, kecil. Kosong jika website kosong.
+         * env + nama domain utama tanpa TLD + huruf pertama email (word = "kata\nwebsite\nemail"; github.com + budi@x.com -> envgithubb; tanpa email -> envgithub). Kosong jika website kosong.
+         * phrs + huruf pertama kata pertama frasa (judul = "kata pertama\nlabel"; abandon -> phrsa).
          */
         fun autoShortcut(folder: String, word: String): String {
             val w = word.trim()
             return when (normalizeFolderPath(folder)) {
                 FOLDER_KATA_SANDI -> w.firstOrNull { it.isLetterOrDigit() }
-                    ?.lowercaseChar()?.let { "pw$it" }.orEmpty()
+                    ?.lowercaseChar()?.let { "$FOLDER_KATA_SANDI$it" }.orEmpty()
                 FOLDER_FRASA -> Bip39.firstWord(w.substringBefore('\n')).firstOrNull()
-                    ?.let { "frasa$it" }.orEmpty()
+                    ?.let { "$FOLDER_FRASA$it" }.orEmpty()
                 FOLDER_A2F, FOLDER_KREDENSIAL -> {
                     val label = accountDomainLabelOf(w)
                     val letter = accountLetterOf(accountEmailOf(folder, w))
@@ -1126,7 +1126,7 @@ class SettingsRepository(
         }
 
         /**
-         * Email akun aut (baris pertama) atau kred (baris ketiga, "kata\nwebsite\nemail"). Kosong jika tidak ada.
+         * Email akun totp (baris pertama) atau env (baris ketiga, "kata\nwebsite\nemail"). Kosong jika tidak ada.
          */
         fun accountEmailOf(folder: String, word: String): String {
             val parts = word.split('\n')
@@ -1138,7 +1138,7 @@ class SettingsRepository(
             return raw.trim()
         }
 
-        /** Label domain utama akun aut/kred (baris kedua). Kosong jika tanpa website. "google.com" -> "google". */
+        /** Label domain utama akun totp/env (baris kedua). Kosong jika tanpa website. "google.com" -> "google". */
         fun accountDomainLabelOf(word: String): String {
             val domain = normalizeWebsiteDomain(word.split('\n').getOrElse(1) { "" })
             return if (domain.isEmpty()) "" else mainDomainLabel(domain)
@@ -1230,7 +1230,7 @@ class SettingsRepository(
         /** Folder dengan pintasan otomatis yang tidak bisa diedit langsung. */
         fun isShortcutLockedFolder(folder: String): Boolean = normalizeFolderPath(folder) in AUTO_SHORTCUT_FOLDERS
 
-        /** Kunci pembanding duplikat. A2F dan kred pakai email + website; entri lain pakai kata. */
+        /** Kunci pembanding duplikat. A2F dan env pakai email + website; entri lain pakai kata. */
         private fun duplicateKey(word: String, folder: String): String {
             val norm = normalizeFolderPath(folder)
             if (norm == FOLDER_A2F || norm == FOLDER_KREDENSIAL) {
@@ -1242,8 +1242,8 @@ class SettingsRepository(
         }
 
         /**
-         * Kunci pencocokan untuk Sampah: aut memakai seed (base32 terdekripsi), pw dan kred memakai kata/frasa.
-         * Kunci aut dan kata dipisah awalannya, jadi seed tidak pernah cocok dengan kata.
+         * Kunci pencocokan untuk Sampah: totp memakai seed (base32 terdekripsi), pwd dan env memakai kata/frasa.
+         * Kunci totp dan kata dipisah awalannya, jadi seed tidak pernah cocok dengan kata.
          */
         private fun trashMatchKey(entry: PersonalDictionaryEntry, folder: String): String? {
             // Awalan folder: kata yang sama di folder berbeda bukan duplikat (cek per folder).
@@ -1326,7 +1326,7 @@ class SettingsRepository(
         /**
          * Preserves ordered single-level folder list (no subfolders):
          * - 9 permanent primary folders pinned at top in exact order (kode folder):
-         *   aut, kred, pw, frasa, num, prib, bc, tras. Folder gm dan web sudah dihapus dan tidak pernah masuk daftar.
+         *   totp, env, pwd, phrs, num, priv, snip, tmp. Folder gm dan web sudah dihapus dan tidak pernah masuk daftar.
          * - All other custom folders preserve existing order (newest-first on creation).
          */
         fun normalizeOrderedFolders(

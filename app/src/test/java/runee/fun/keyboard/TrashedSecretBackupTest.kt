@@ -17,7 +17,7 @@ class TrashedSecretBackupTest {
     private fun trashedFrasa(deleted: Boolean = true) = PersonalDictionaryEntry(
         id = "frasa-1",
         word = "abandon\nlabel",
-        shortcut = "frasaa",
+        shortcut = "phrsa",
         folder = SettingsRepository.FOLDER_SAMPAH,
         updatedAtMillis = 1L,
         deleted = false,

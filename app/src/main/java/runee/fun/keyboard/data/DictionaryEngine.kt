@@ -9,7 +9,7 @@ data class SuggestionResult(
 )
 
 /**
- * Satu kata folder (num, pw, kred, frasa) beserta ID entri asalnya, untuk statistik pemakaian.
+ * Satu kata folder (num, pwd, env, phrs) beserta ID entri asalnya, untuk statistik pemakaian.
  * [word] adalah teks yang tampil di bilah; [insertText] adalah teks yang disisipkan (frasa: seluruh frasa).
  */
 data class FolderChoice(
@@ -18,7 +18,7 @@ data class FolderChoice(
     val insertText: String = word
 )
 
-/** Akun aut/kred dengan label domain dan huruf pertama email yang sudah dihitung. */
+/** Akun totp/env dengan label domain dan huruf pertama email yang sudah dihitung. */
 private class AccountRef(val entry: PersonalDictionaryEntry, val domain: String, val letter: Char?)
 
 object DictionaryEngine {
@@ -33,8 +33,8 @@ object DictionaryEngine {
     const val KRED_VISIBLE_CHARS = 5
 
     /** Mengetik ini (utuh) menampilkan semua entri kredensial di bilah saran. */
-    const val KRED_TRIGGER = "kred"
-    /** "em" + huruf a-z menyaring email dari folder aut dan kred yang diawali huruf itu. "em" saja tidak menampilkan email. */
+    const val ENV_TRIGGER = "env"
+    /** "em" + huruf a-z menyaring email dari folder totp dan env yang diawali huruf itu. "em" saja tidak menampilkan email. */
     const val EMAIL_TRIGGER = "em"
     private val EMAIL_PREFIX_KEY_REGEX = Regex("^em[a-z]+$")
     private val NOMOR_LAST_DIGIT_REGEX = Regex("^[0-9]$")
@@ -77,8 +77,8 @@ object DictionaryEngine {
         SettingsRepository.normalizeFolderPath(entry.folder) == SettingsRepository.FOLDER_A2F
 
     /**
-     * Kata kontak yang boleh jadi saran: email dan website pada A2F (aut), website pada Kredensial (kred).
-     * Kata sandi (baris pertama kred) dan pw tidak pernah jadi saran.
+     * Kata kontak yang boleh jadi saran: email dan website pada A2F (totp), website pada Kredensial (env).
+     * Kata sandi (baris pertama env) dan pwd tidak pernah jadi saran.
      */
     fun contactWords(entry: PersonalDictionaryEntry): List<String> {
         val parts = entry.word.split('\n')
@@ -105,7 +105,7 @@ object DictionaryEngine {
 
     /**
      * Akun A2F aktif yang cocok dengan [currentWord]. Bentuk kunci dan aturannya: lihat [accountMatches].
-     * "autgoogle" tidak cocok; "autgooglea" -> akun google yang emailnya diawali a.
+     * "totpgoogle" tidak cocok; "totpgooglea" -> akun google yang emailnya diawali a.
      * Pintasan dihitung ulang dari isi entri, jadi kolom pintasan yang tersimpan tidak dipakai untuk mencocokkan.
      * Urutan: yang paling baru diubah.
      */
@@ -122,15 +122,15 @@ object DictionaryEngine {
     }
 
     /**
-     * Akun di [folder] (aut atau kred) yang cocok dengan [key] yang sudah huruf kecil. Kode folder = awalan pintasan.
-     * - Awalan saja ("aut") tidak cocok dengan apa pun.
-     * - Aut: awalan + label domain + satu huruf ("autgooglea") cocok dengan akun domain itu yang huruf pertama emailnya a.
-     *   Awalan + label domain saja ("autgoogle") tidak cocok; tidak ada pintasan aut yang hanya domain.
-     * - Kred: awalan + label domain ("kredgithub") cocok dengan semua akun domain itu. Kred + huruf ("kredgithubb")
+     * Akun di [folder] (totp atau env) yang cocok dengan [key] yang sudah huruf kecil. Kode folder = awalan pintasan.
+     * - Awalan saja ("totp") tidak cocok dengan apa pun.
+     * - Totp: awalan + label domain + satu huruf ("totpgooglea") cocok dengan akun domain itu yang huruf pertama emailnya a.
+     *   Awalan + label domain saja ("totpgoogle") tidak cocok; tidak ada pintasan totp yang hanya domain.
+     * - Env: awalan + label domain ("envgithub") cocok dengan semua akun domain itu. Env + huruf ("envgithubb")
      *   cocok dengan akun domain itu yang huruf pertama emailnya b. Huruf ini hanya dicari kalau tidak ada domain
      *   yang labelnya persis sama dengan sisa kunci.
-     * Label domain dicocokkan utuh: "autgoogle" tidak cocok dengan domain googleplay. Akun tanpa website tidak pernah cocok.
-     * Akun tanpa email tidak punya huruf, jadi tidak pernah cocok dengan kunci aut yang diakhiri huruf.
+     * Label domain dicocokkan utuh: "totpgoogle" tidak cocok dengan domain googleplay. Akun tanpa website tidak pernah cocok.
+     * Akun tanpa email tidak punya huruf, jadi tidak pernah cocok dengan kunci totp yang diakhiri huruf.
      * Entri yang dihapus atau di Sampah tidak ikut. [extraFilter] untuk syarat tambahan per entri.
      */
     private fun accountMatches(
@@ -150,7 +150,7 @@ object DictionaryEngine {
             val letter = SettingsRepository.accountLetterOf(SettingsRepository.accountEmailOf(folder, entry.word))
             accounts.add(AccountRef(entry, domain, letter))
         }
-        // Aut tidak punya pintasan yang hanya domain: kuncinya selalu domain + huruf email.
+        // Totp tidak punya pintasan yang hanya domain: kuncinya selalu domain + huruf email.
         if (folder != SettingsRepository.FOLDER_A2F) {
             val byDomain = accounts.filter { it.domain == rest }
             if (byDomain.isNotEmpty()) return byDomain.map { it.entry }
@@ -195,7 +195,7 @@ object DictionaryEngine {
         personalEntries: List<PersonalDictionaryEntry>
     ): List<String> = findFolderEntryChoices(currentWord, personalEntries).map { it.word }
 
-    /** Pasangan (ID entri, kata) untuk pintasan pw/kred. */
+    /** Pasangan (ID entri, kata) untuk pintasan pwd/env. */
     fun findPagedShortcutChoices(
         currentWord: String,
         personalEntries: List<PersonalDictionaryEntry>
@@ -209,13 +209,13 @@ object DictionaryEngine {
         ) {
             return emailChoices(personalEntries, key.removePrefix(EMAIL_TRIGGER))
         }
-        // Frasa: pintasan frasa + huruf pertama kata pertama (mis. frasaa). Tampil sebagai kata pertama, sisipan seluruh frasa.
+        // Frasa: pintasan phrs + huruf pertama kata pertama (mis. phrsa). Tampil sebagai kata pertama, sisipan seluruh frasa.
         if (key.startsWith(SettingsRepository.FOLDER_FRASA) && key.length > SettingsRepository.FOLDER_FRASA.length) {
             return frasaChoices(key, personalEntries)
         }
-        // Kredensial: "kred" menampilkan semua; "kred" + domain (+ huruf email) menyaring. Lihat accountMatches.
-        if (key.startsWith(KRED_TRIGGER)) {
-            val matches = if (key == KRED_TRIGGER) {
+        // Kredensial: "env" menampilkan semua; "env" + domain (+ huruf email) menyaring. Lihat accountMatches.
+        if (key.startsWith(ENV_TRIGGER)) {
+            val matches = if (key == ENV_TRIGGER) {
                 personalEntries.filter { entry ->
                     !entry.deleted && SettingsRepository.normalizeFolderPath(entry.folder) == SettingsRepository.FOLDER_KREDENSIAL
                 }
@@ -227,7 +227,7 @@ object DictionaryEngine {
                 .map { FolderChoice(it.id, maskedKredWord(displayWord(it)), displayWord(it)) }
                 .filter { it.insertText.isNotEmpty() }
         }
-        // "pw" sendiri: pintasan pribadi yang persis "pw" (folder apa pun) juga disensor, agar sandi tidak tampil utuh di bilah.
+        // "pwd" sendiri: pintasan pribadi yang persis "pwd" (folder apa pun) juga disensor, agar sandi tidak tampil utuh di bilah.
         if (key == SettingsRepository.FOLDER_KATA_SANDI) {
             val exact = personalEntries.filter { entry ->
                 !entry.deleted && !isA2fEntry(entry) && !isTrashEntry(entry) &&
@@ -267,7 +267,7 @@ object DictionaryEngine {
 
     /**
      * Saran email untuk teks yang sudah diketik sepanjang [MIN_PREFIX_SUGGEST_LEN] karakter atau lebih,
-     * mis. "joh" -> johnny@mail.com dari aut atau kred.
+     * mis. "joh" -> johnny@mail.com dari totp atau env.
      */
     fun findEmailPrefixChoices(
         currentWord: String,
@@ -282,7 +282,7 @@ object DictionaryEngine {
     internal fun maskedKredWord(password: String): String =
         password.take(KRED_VISIBLE_CHARS) + "…"
 
-    /** Email dari folder aut dan kred, unik (tanpa huruf besar/kecil), diurutkan abjad. */
+    /** Email dari folder totp dan env, unik (tanpa huruf besar/kecil), diurutkan abjad. */
     private fun emailChoices(
         personalEntries: List<PersonalDictionaryEntry>,
         emailPrefix: String = ""
@@ -305,7 +305,7 @@ object DictionaryEngine {
             .toList()
     }
 
-    /** Hasil lengkap untuk pintasan pw/kred, terpisah dari tiga saran kata biasa. */
+    /** Hasil lengkap untuk pintasan pwd/env, terpisah dari tiga saran kata biasa. */
     fun findPagedShortcutWords(
         currentWord: String,
         personalEntries: List<PersonalDictionaryEntry>
@@ -356,7 +356,7 @@ object DictionaryEngine {
                 }
             }
 
-            // Sensitive folders (pw & kred) must NEVER leak into idle, exact, or prefix suggestions.
+            // Sensitive folders (pwd & env) must NEVER leak into idle, exact, or prefix suggestions.
             if (shortcutOnly) continue
 
             if (seenLowerWords.add(lowerWord)) {
@@ -399,7 +399,7 @@ object DictionaryEngine {
         personalEntries: List<PersonalDictionaryEntry>
     ): List<String> {
         if (currentWord.isEmpty() || personalEntries.isEmpty()) return emptyList()
-        if (currentWord.trim().lowercase(Locale.ROOT) == KRED_TRIGGER) {
+        if (currentWord.trim().lowercase(Locale.ROOT) == ENV_TRIGGER) {
             return findPagedShortcutWords(currentWord, personalEntries).distinct()
         }
         val index = getOrBuildIndex(personalEntries)
@@ -452,7 +452,7 @@ object DictionaryEngine {
             return true
         }
 
-        // Priority 1: Personal dictionary shortcut matches (including pw & kred).
+        // Priority 1: Personal dictionary shortcut matches (including pwd & env).
         for (match in shortcutMatches) {
             if (!addCandidate(match)) break
         }

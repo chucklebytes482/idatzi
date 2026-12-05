@@ -73,7 +73,7 @@ internal fun DictionaryEntryDialog(
     onDismiss: () -> Unit,
     onSave: (word: String, shortcut: String, language: String, folder: String, secretPlain: String?, email: String, website: String, frasaPhrase: String?) -> Unit,
     onRestore: (() -> Unit)? = null,
-    /** Frasa tersimpan: tampilkan frasa lewat [FrasaPhraseDialog] (hanya dipanggil di luar tras). */
+    /** Frasa tersimpan: tampilkan frasa lewat [FrasaPhraseDialog] (hanya dipanggil di luar tmp). */
     onViewPhrase: (() -> Unit)? = null
 ) {
     val inTrash = initialEntry != null &&
@@ -127,13 +127,13 @@ internal fun DictionaryEntryDialog(
 
     // Email dan seed A2F tetap terkunci setelah entri disimpan.
     val seedEditable = !inTrash && isNew
-    // Folder umum (num, prib, bc): semua field bisa diubah, termasuk kata.
+    // Folder umum (num, priv, snip): semua field bisa diubah, termasuk kata.
     val openFolder = SettingsRepository.normalizeFolderPath(folder) in SettingsRepository.OPEN_FIELD_FOLDERS
     val fieldsLocked = !isNew && !openFolder
-    // Folder pw/aut/kred: pintasan otomatis.
+    // Folder pwd/totp/env: pintasan otomatis.
     val shortcutLockedFolder = SettingsRepository.isShortcutLockedFolder(folder)
     val savedLockedFolder = !isNew && shortcutLockedFolder && !isA2f && !isFrasa
-    // A2F (aut): website hanya bisa diisi selama masih kosong; setelah tersimpan terkunci.
+    // A2F (totp): website hanya bisa diisi selama masih kosong; setelah tersimpan terkunci.
     val a2fSavedWebsiteBlank = isA2f && !isNew &&
         SettingsRepository.normalizeWebsiteDomain(a2fParts.getOrElse(1) { "" }).isBlank()
     val websiteEditable = !inTrash && (if (isA2f) isNew || a2fSavedWebsiteBlank else !fieldsLocked)
@@ -202,7 +202,7 @@ internal fun DictionaryEntryDialog(
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                // Website selalu paling atas untuk A2F dan kred (termasuk pratinjau baca).
+                // Website selalu paling atas untuk A2F dan env (termasuk pratinjau baca).
                 if (isA2f || isKred) {
                     Box(modifier = Modifier.fillMaxWidth()) {
                     OutlinedTextField(
@@ -262,7 +262,7 @@ internal fun DictionaryEntryDialog(
                             )
                         }
                         Text(
-                            text = stringResource(R.string.phrase_preview, Bip39.firstWord(phrase).ifEmpty { "-" }, "frasa" + (Bip39.firstWord(phrase).firstOrNull()?.toString() ?: "")),
+                            text = stringResource(R.string.phrase_preview, Bip39.firstWord(phrase).ifEmpty { "-" }, SettingsRepository.FOLDER_FRASA + (Bip39.firstWord(phrase).firstOrNull()?.toString() ?: "")),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -298,7 +298,7 @@ internal fun DictionaryEntryDialog(
                     )
                     }
                 }
-                // Email kred wajib saat membuat entri baru, dan terkunci setelah disimpan.
+                // Email env wajib saat membuat entri baru, dan terkunci setelah disimpan.
                 if (isKred) {
                     Box(modifier = Modifier.fillMaxWidth()) {
                     OutlinedTextField(
@@ -312,7 +312,7 @@ internal fun DictionaryEntryDialog(
                     )
                     }
                 }
-                // Pintasan otomatis (pw, aut, kred) tidak menampilkan kolom pintasan. Hanya folder lain yang punya kolom pintasan.
+                // Pintasan otomatis (pwd, totp, env) tidak menampilkan kolom pintasan. Hanya folder lain yang punya kolom pintasan.
                 if (!shortcutLockedFolder) {
                     Box(modifier = Modifier.fillMaxWidth()) {
                     OutlinedTextField(

@@ -56,7 +56,7 @@ class WebRetiredFolderTest {
         }
 
         val moved = list.first { it.id == "w1" }
-        assertEquals("tras", moved.folder)
+        assertEquals("tmp", moved.folder)
         assertEquals("web", moved.trashedFrom)
         assertTrue("waktu pindah harus baru agar masa 7 hari dihitung dari sekarang", moved.updatedAtMillis > 1L)
         assertEquals("num", list.first { it.id == "n1" }.folder)
@@ -76,7 +76,7 @@ class WebRetiredFolderTest {
 
         repo.restoreFromTrash(setOf("w1"))
 
-        val restored = repo.dictionaryFlow.first { list -> list.any { it.id == "w1" && it.folder != "tras" } }
+        val restored = repo.dictionaryFlow.first { list -> list.any { it.id == "w1" && it.folder != "tmp" } }
             .first { it.id == "w1" }
         assertEquals("", restored.folder)
         assertEquals("", restored.trashedFrom)

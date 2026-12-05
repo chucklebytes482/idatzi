@@ -30,22 +30,22 @@ class SharedShortcutRepositoryTest {
         dataStore.edit {
             it[stringPreferencesKey("dictionary_json")] = """
                 [
-                    {"id":"aut-1","word":"user@example.test","folder":"aut","shortcut":"aut","secretCipher":"opaque-test-value","updatedAtMillis":1},
-                    {"id":"pw-1","word":"Github","folder":"pw","shortcut":"pwg","updatedAtMillis":1},
-                    {"id":"pw-2","word":"Google","folder":"pw","shortcut":"pwg2","updatedAtMillis":2}
+                    {"id":"totp-1","word":"user@example.test","folder":"totp","shortcut":"totp","secretCipher":"opaque-test-value","updatedAtMillis":1},
+                    {"id":"pwd-1","word":"Github","folder":"pwd","shortcut":"pwdg","updatedAtMillis":1},
+                    {"id":"pwd-2","word":"Google","folder":"pwd","shortcut":"pwdg2","updatedAtMillis":2}
                 ]
             """.trimIndent()
         }
         val repository = SettingsRepository(dataStore)
-        repository.upsertDictionaryEntry("", "", "id-ID", "aut-1", "aut", email = "ignored@example.test",
+        repository.upsertDictionaryEntry("", "", "id-ID", "totp-1", "totp", email = "ignored@example.test",
             website = "https://login.new.example/path")
-        val entries = repository.dictionaryFlow.first { list -> list.any { it.id == "pw-2" && it.shortcut == "pwg" } }
-        val account = entries.single { it.id == "aut-1" }
+        val entries = repository.dictionaryFlow.first { list -> list.any { it.id == "pwd-2" && it.shortcut == "pwdg" } }
+        val account = entries.single { it.id == "totp-1" }
         assertEquals("user@example.test\nnew.example", account.word)
-        assertEquals("autnewu", account.shortcut)
+        assertEquals("totpnewu", account.shortcut)
         assertEquals("opaque-test-value", account.secretCipher)
         assertTrue(account.updatedAtMillis > 1)
-        assertEquals(listOf("pwg", "pwg"), entries.filter { it.folder == "pw" }.map { it.shortcut })
+        assertEquals(listOf("pwdg", "pwdg"), entries.filter { it.folder == "pwd" }.map { it.shortcut })
     }
 
     @Test
@@ -57,18 +57,18 @@ class SharedShortcutRepositoryTest {
         dataStore.edit {
             it[stringPreferencesKey("dictionary_json")] = """
                 [
-                    {"id":"aut-1","word":"user@example.test\nold.example","folder":"aut","shortcut":"autold","secretCipher":"opaque-test-value","updatedAtMillis":1}
+                    {"id":"totp-1","word":"user@example.test\nold.example","folder":"totp","shortcut":"totpold","secretCipher":"opaque-test-value","updatedAtMillis":1}
                 ]
             """.trimIndent()
         }
         val repository = SettingsRepository(dataStore)
         try {
-            repository.upsertDictionaryEntry("", "", "id-ID", "aut-1", "aut", email = "ignored@example.test",
+            repository.upsertDictionaryEntry("", "", "id-ID", "totp-1", "totp", email = "ignored@example.test",
                 website = "https://login.new.example/path")
             fail("Website A2F yang sudah tersimpan seharusnya tidak bisa diubah")
         } catch (_: IllegalArgumentException) {
         }
-        val account = repository.dictionaryFlow.first().single { it.id == "aut-1" }
+        val account = repository.dictionaryFlow.first().single { it.id == "totp-1" }
         assertEquals("user@example.test\nold.example", account.word)
     }
 
@@ -80,14 +80,14 @@ class SharedShortcutRepositoryTest {
         }
         val repository = SettingsRepository(dataStore)
         try {
-            repository.upsertDictionaryEntry("abcdefghi", "", "id-ID", folder = "pw")
+            repository.upsertDictionaryEntry("abcdefghi", "", "id-ID", folder = "pwd")
             fail("Kata sandi 9 karakter seharusnya ditolak")
         } catch (_: IllegalArgumentException) {
         }
-        assertTrue(repository.dictionaryFlow.first().none { it.folder == "pw" })
+        assertTrue(repository.dictionaryFlow.first().none { it.folder == "pwd" })
 
-        repository.upsertDictionaryEntry("abcdefghij", "", "id-ID", folder = "pw")
-        val saved = repository.dictionaryFlow.first().single { it.folder == "pw" }
+        repository.upsertDictionaryEntry("abcdefghij", "", "id-ID", folder = "pwd")
+        val saved = repository.dictionaryFlow.first().single { it.folder == "pwd" }
         assertEquals("abcdefghij", saved.word)
     }
 

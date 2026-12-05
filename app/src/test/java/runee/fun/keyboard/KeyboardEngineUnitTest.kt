@@ -789,21 +789,21 @@ class KeyboardEngineUnitTest {
         assertEquals("Kerja CS", SettingsRepository.normalizeFolderPath("  Kerja \\ CS  "))
         assertEquals("gm", SettingsRepository.normalizeFolderPath("GM"))
         assertEquals("num", SettingsRepository.normalizeFolderPath("Num"))
-        assertEquals("prib", SettingsRepository.normalizeFolderPath("PRIB"))
-        assertEquals("pw", SettingsRepository.normalizeFolderPath("pw"))
-        assertEquals("kred", SettingsRepository.normalizeFolderPath("KRED"))
-        assertEquals("bc", SettingsRepository.normalizeFolderPath("bc"))
+        assertEquals("priv", SettingsRepository.normalizeFolderPath("PRIB"))
+        assertEquals("pwd", SettingsRepository.normalizeFolderPath("pwd"))
+        assertEquals("env", SettingsRepository.normalizeFolderPath("KRED"))
+        assertEquals("snip", SettingsRepository.normalizeFolderPath("snip"))
         assertEquals("balasan cepat", SettingsRepository.normalizeFolderPath("balasan cepat"))
         assertEquals("Keuangan", SettingsRepository.normalizeFolderPath("Keuangan"))
         assertEquals("", SettingsRepository.normalizeFolderPath("///"))
         assertFalse(SettingsRepository.normalizeFolderPath("A/B/C").contains('/'))
 
         val ordered = SettingsRepository.normalizeOrderedFolders(
-            explicitFolders = listOf("Kerja", "PW", "kred"),
+            explicitFolders = listOf("Kerja", "PW", "env"),
             entries = emptyList()
         )
         assertEquals(
-            listOf("aut", "kred", "pw", "frasa", "num", "prib", "bc", "tras", "Kerja"),
+            listOf("totp", "env", "pwd", "phrs", "num", "priv", "snip", "tmp", "Kerja"),
             ordered
         )
     }
@@ -814,19 +814,19 @@ class KeyboardEngineUnitTest {
         assertEquals("github.com", SettingsRepository.normalizeWebsiteDomain("https://www.github.com/x?y=1"))
         assertEquals("github.com", SettingsRepository.normalizeWebsiteDomain("github.com"))
         assertEquals("bbc.co.uk", SettingsRepository.normalizeWebsiteDomain("www.bbc.co.uk/news"))
-        assertEquals("example.com", SettingsRepository.normalizeWebsiteDomain("user:pw@sub.example.com:8080/a"))
+        assertEquals("example.com", SettingsRepository.normalizeWebsiteDomain("user:pwd@sub.example.com:8080/a"))
         assertEquals("", SettingsRepository.normalizeWebsiteDomain("   "))
     }
 
     @Test
     fun dictionaryEngine_kataSandiAndKredensialNeverLeakIdleOrByPrefixOnlyByShortcut() {
         val entries = listOf(
-            PersonalDictionaryEntry(id = "pub", word = "Halo dunia", shortcut = "hd", folder = "prib", updatedAtMillis = 1L),
-            PersonalDictionaryEntry(id = "pw1", word = "RahasiaSandi!2026", shortcut = "pw1", folder = "pw", updatedAtMillis = 2L),
-            PersonalDictionaryEntry(id = "pw_no_sc", word = "SandiTanpaPintasan", shortcut = "", folder = "pw", updatedAtMillis = 3L),
-            PersonalDictionaryEntry(id = "cred1", word = "sk-live-secret-9988", shortcut = "apikey", folder = "kred", updatedAtMillis = 4L)
+            PersonalDictionaryEntry(id = "pub", word = "Halo dunia", shortcut = "hd", folder = "priv", updatedAtMillis = 1L),
+            PersonalDictionaryEntry(id = "pwd1", word = "RahasiaSandi!2026", shortcut = "pwd1", folder = "pwd", updatedAtMillis = 2L),
+            PersonalDictionaryEntry(id = "pw_no_sc", word = "SandiTanpaPintasan", shortcut = "", folder = "pwd", updatedAtMillis = 3L),
+            PersonalDictionaryEntry(id = "cred1", word = "sk-live-secret-9988", shortcut = "apikey", folder = "env", updatedAtMillis = 4L)
         )
-        // 1. Idle bar MUST NOT contain pw or kred entries
+        // 1. Idle bar MUST NOT contain pwd or env entries
         val idle = DictionaryEngine.getSuggestions("", "", entries).suggestions
         assertTrue(idle.isEmpty())
 
@@ -837,7 +837,7 @@ class KeyboardEngineUnitTest {
         assertTrue(DictionaryEngine.getSuggestions("sk-live", "", entries).suggestions.isEmpty())
 
         // 3. Typing their exact shortcut DOES surface them immediately
-        val pwMatch = DictionaryEngine.getSuggestions("pw1", "", entries)
+        val pwMatch = DictionaryEngine.getSuggestions("pwd1", "", entries)
         assertEquals("RahasiaSandi!2026", pwMatch.primaryAutoCorrect)
         assertEquals(listOf("RahasiaSandi!2026"), pwMatch.suggestions)
 
@@ -851,7 +851,7 @@ class KeyboardEngineUnitTest {
         var tf = TextFieldValue("")
         val settings = KeyboardSettings()
         val entries = listOf(
-            PersonalDictionaryEntry(id = "s1", word = "Rahasia!2026", shortcut = "pw", folder = "pw", updatedAtMillis = 1L)
+            PersonalDictionaryEntry(id = "s1", word = "Rahasia!2026", shortcut = "pwd", folder = "pwd", updatedAtMillis = 1L)
         )
         val controller = KeyboardController(
             TextFieldImeTarget(getValue = { tf }, setValue = { tf = it })
@@ -872,7 +872,7 @@ class KeyboardEngineUnitTest {
         controller.configureForEditor(true, runee.`fun`.keyboard.ime.EnterActionType.DONE, settings, entries)
         controller.onCharacterTap("p", settings, entries)
         controller.onCharacterTap("w", settings, entries)
-        assertEquals("pw", controller.currentTypedText)
+        assertEquals("pwd", controller.currentTypedText)
         controller.onSuggestionTap("Rahasia!2026", settings, entries)
         assertEquals("", controller.currentTypedText)
     }
@@ -969,13 +969,13 @@ class KeyboardEngineUnitTest {
 
     @Test
     fun suggestionChipLines_overTwentyCharsShowsTenFivePlusEllipsis() {
-        // 21 karakter: 10 karakter awal di baris 1, "…" + 5 karakter terakhir di baris 2.
-        assertEquals(listOf("abcdefghij", "…qrstu"), suggestionChipLines("abcdefghijklmnopqrstu"))
-        // 30 dan 31 karakter: aturan sama, 5 karakter terakhir selalu di baris 2.
-        assertEquals(listOf("abcdefghij", "…zABCD"), suggestionChipLines("abcdefghijklmnopqrstuvwxyzABCD"))
-        assertEquals(listOf("abcdefghij", "…ABCDE"), suggestionChipLines("abcdefghijklmnopqrstuvwxyzABCDE"))
+        // 21 karakter: 10 karakter awal di baris 1, "…" + 8 karakter terakhir di baris 2.
+        assertEquals(listOf("abcdefghij", "…nopqrstu"), suggestionChipLines("abcdefghijklmnopqrstu"))
+        // 30 dan 31 karakter: aturan sama, 8 karakter terakhir selalu di baris 2.
+        assertEquals(listOf("abcdefghij", "…wxyzABCD"), suggestionChipLines("abcdefghijklmnopqrstuvwxyzABCD"))
+        assertEquals(listOf("abcdefghij", "…xyzABCDE"), suggestionChipLines("abcdefghijklmnopqrstuvwxyzABCDE"))
         assertEquals(
-            listOf("v20.kurama", "…dated"),
+            listOf("v20.kurama", "…=updated"),
             suggestionChipLines("v20.kuramanime.ing/quick/ongoing?order_by=updated")
         )
     }
@@ -985,7 +985,7 @@ class KeyboardEngineUnitTest {
         // Emoji adalah dua unit UTF-16; 21 emoji harus tetap utuh per emoji.
         val emoji = "\uD83D\uDE00"
         val text = emoji.repeat(21)
-        assertEquals(listOf(emoji.repeat(10), "…" + emoji.repeat(5)), suggestionChipLines(text))
+        assertEquals(listOf(emoji.repeat(10), "…" + emoji.repeat(8)), suggestionChipLines(text))
         assertEquals(listOf(emoji.repeat(15), emoji.repeat(3)), suggestionChipLines(emoji.repeat(18)))
     }
 }

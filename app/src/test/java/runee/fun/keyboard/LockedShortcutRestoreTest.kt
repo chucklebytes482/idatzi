@@ -19,26 +19,26 @@ class LockedShortcutRestoreTest {
         val entry = PersonalDictionaryEntry(
             id = "a1",
             word = "budi@x.com\nmy-bank.com",
-            shortcut = "autmy-bank",
+            shortcut = "totpmy-bank",
             folder = SettingsRepository.FOLDER_A2F,
             updatedAtMillis = 1L
         )
         val decoded = PortableBackupEntry.fromJson(PortableBackupEntry(entry, seed).toJson())
         assertNotNull(decoded.seed)
-        assertEquals("autmy-bankb", decoded.entry.shortcut)
+        assertEquals("totpmy-bankb", decoded.entry.shortcut)
     }
 
     @Test
     fun lockedShortcutStoredInBackupIsReplacedByCurrentRule() {
         val entry = PersonalDictionaryEntry(
-            id = "pw1",
+            id = "pwd1",
             word = "Github",
-            shortcut = "pwx",
+            shortcut = "pwdx",
             folder = SettingsRepository.FOLDER_KATA_SANDI,
             updatedAtMillis = 1L
         )
         val decoded = PortableBackupEntry.fromJson(PortableBackupEntry(entry, null).toJson())
-        assertEquals("pwg", decoded.entry.shortcut)
+        assertEquals("pwdg", decoded.entry.shortcut)
     }
 
     @Test

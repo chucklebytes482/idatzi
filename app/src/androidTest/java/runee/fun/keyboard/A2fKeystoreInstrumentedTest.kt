@@ -37,8 +37,8 @@ class A2fKeystoreInstrumentedTest {
         assertEquals(cipher, saved.secretCipher)
         assertEquals(seed, SecretVault.decryptOrNull(saved.secretCipher))
         val letter = id.first()
-        assertTrue(DictionaryEngine.findA2fEntries("autsite-before$letter", entries).none { it.id == id })
-        assertTrue(DictionaryEngine.findA2fEntries("autsite-after$letter", entries).any { it.id == id })
+        assertTrue(DictionaryEngine.findA2fEntries("totpsite-before$letter", entries).none { it.id == id })
+        assertTrue(DictionaryEngine.findA2fEntries("totpsite-after$letter", entries).any { it.id == id })
     }
 
     @Test fun localVaultAndPortableBackup_roundTrip() {
@@ -49,7 +49,7 @@ class A2fKeystoreInstrumentedTest {
         assertNotEquals(local, SecretVault.encrypt(seed))
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         assertNull(store.getKey("keyboard.a2f.v2", null).encoded)
-        val entry = PersonalDictionaryEntry(id = "test-only", word = "synthetic@example.test", shortcut = "autexample",
+        val entry = PersonalDictionaryEntry(id = "test-only", word = "synthetic@example.test", shortcut = "totpexample",
             folder = SettingsRepository.FOLDER_A2F, secretCipher = local)
         val payload = VxencBackupPayload(1, emptyList(), listOf(PortableBackupEntry.fromLocal(entry)))
         val password = "test-only-password".toByteArray()

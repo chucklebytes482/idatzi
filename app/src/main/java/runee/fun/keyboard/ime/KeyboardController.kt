@@ -281,7 +281,7 @@ class KeyboardController(
     /** True saat pintasan A2F cocok; bilah menampilkan kode dan email akun, bukan kata saran. */
     var isA2fActive by mutableStateOf(false)
         private set
-    /** Saran lengkap untuk `num` dan pintasan kred/pw. */
+    /** Saran lengkap untuk `num` dan pintasan env/pwd. */
     var folderSuggestions by mutableStateOf<List<String>>(emptyList())
         private set
     var isSelectionMode by mutableStateOf(false)
@@ -681,7 +681,7 @@ class KeyboardController(
         applySuggestionResult(personalEntries)
     }
 
-    /** Tap kata folder (num, pw, kred). Pemakaian dicatat per entri, bukan per kata, agar isi rahasia tidak masuk statistik. */
+    /** Tap kata folder (num, pwd, env). Pemakaian dicatat per entri, bukan per kata, agar isi rahasia tidak masuk statistik. */
     fun onFolderWordTap(
         word: String,
         settings: KeyboardSettings,
@@ -982,7 +982,7 @@ class KeyboardController(
         else DictionaryEngine.findFolderEntryChoices(currentWord, personalEntries)
             .ifEmpty { DictionaryEngine.findEmailPrefixChoices(currentWord, personalEntries) }
         if (folderChoices.isNotEmpty()) {
-            // Salinan sama (pw, kred, num) digabung; frasa dengan kata pertama sama tetap tampil, labelnya diberi (n).
+            // Salinan sama (pwd, env, num) digabung; frasa dengan kata pertama sama tetap tampil, labelnya diberi (n).
             val unique = folderChoices.distinctBy { it.insertText }
             val labels = uniqueFolderLabels(unique.map { it.word })
             val folderWords = labels.distinct()

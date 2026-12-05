@@ -57,7 +57,7 @@ class GmailRetiredFolderTest {
         }
 
         val moved = list.first { it.id == "g1" }
-        assertEquals("tras", moved.folder)
+        assertEquals("tmp", moved.folder)
         assertEquals("gm", moved.trashedFrom)
         assertEquals("num", list.first { it.id == "n1" }.folder)
         assertFalse(repo.getCurrentFolders().contains("gm"))
@@ -76,7 +76,7 @@ class GmailRetiredFolderTest {
 
         repo.restoreFromTrash(setOf("g1"))
 
-        val restored = repo.dictionaryFlow.first { list -> list.any { it.id == "g1" && it.folder != "tras" } }
+        val restored = repo.dictionaryFlow.first { list -> list.any { it.id == "g1" && it.folder != "tmp" } }
             .first { it.id == "g1" }
         assertEquals("", restored.folder)
         assertEquals("", restored.trashedFrom)
@@ -96,7 +96,7 @@ class GmailRetiredFolderTest {
         val (entries, folders) = repo.replaceDictionaryAndFolders(listOf(entry), listOf("gm", "num"))
 
         val stored = entries.first { it.id == "g2" }
-        assertEquals("tras", stored.folder)
+        assertEquals("tmp", stored.folder)
         assertEquals("gm", stored.trashedFrom)
         assertFalse(folders.contains("gm"))
         assertTrue(folders.contains("num"))

@@ -887,7 +887,7 @@ private fun DictionaryItemCard(
                 )
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                // Aut: "email\nwebsite". Kred: "kata\nwebsite". Website selalu jadi baris utama.
+                // Totp: "email\nwebsite". Env: "kata\nwebsite". Website selalu jadi baris utama.
                 val folderNorm = SettingsRepository.normalizeFolderPath(entry.folder)
                 val parts = entry.word.split('\n')
                 val isA2fCard = folderNorm == SettingsRepository.FOLDER_A2F
@@ -941,7 +941,7 @@ private fun DictionaryItemCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Pintasan otomatis (pw, aut, kred) tidak ditampilkan di kartu.
+                    // Pintasan otomatis (pwd, totp, env) tidak ditampilkan di kartu.
                     if (entry.shortcut.isNotBlank() && !SettingsRepository.isShortcutLockedFolder(entry.folder)) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
@@ -971,7 +971,7 @@ private fun DictionaryItemCard(
                     }
                 }
             }
-            // Kode A2F di pojok kanan kartu: akun aut (atau yang ada di Sampah) yang belum mengisi website.
+            // Kode A2F di pojok kanan kartu: akun totp (atau yang ada di Sampah) yang belum mengisi website.
             val a2fWebsiteBlank = entry.word.split('\n').getOrElse(1) { "" }.isBlank()
             if (a2fWebsiteBlank && (SettingsRepository.normalizeFolderPath(entry.folder) == SettingsRepository.FOLDER_A2F ||
                 SettingsRepository.normalizeFolderPath(entry.trashedFrom) == SettingsRepository.FOLDER_A2F)

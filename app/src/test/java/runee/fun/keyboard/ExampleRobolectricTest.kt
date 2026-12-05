@@ -119,15 +119,15 @@ class ExampleRobolectricTest {
     @Test
     fun existingA2fWithSavedWebsiteLocksEmailAndWebsite() {
         val entry = PersonalDictionaryEntry(
-            id = "edit-aut", word = "user@example.test\nold.example", shortcut = "autold", folder = "aut"
+            id = "edit-totp", word = "user@example.test\nold.example", shortcut = "totpold", folder = "totp"
         )
         composeRule.setContent {
             KeyboardTheme {
                 DictionaryEntryDialog(
                     initialEntry = entry,
-                    defaultFolderPath = "aut",
+                    defaultFolderPath = "totp",
                     isA2f = true,
-                    usedShortcuts = listOf("autold"),
+                    usedShortcuts = listOf("totpold"),
                     onDismiss = {},
                     onSave = { _, _, _, _, _, _, _, _ -> }
                 )
@@ -1540,7 +1540,7 @@ class ExampleRobolectricTest {
         composeRule.waitForIdle()
         // All 9 primary folders + custom folder + root entry fit in a single frame for deterministic bounds checks
         val nomorBounds = composeRule.onNodeWithTag("folder_item_num").fetchSemanticsNode().boundsInRoot
-        val frasaBounds = composeRule.onNodeWithTag("folder_item_frasa").fetchSemanticsNode().boundsInRoot
+        val frasaBounds = composeRule.onNodeWithTag("folder_item_phrs").fetchSemanticsNode().boundsInRoot
         val pribadiBounds = composeRule.onNodeWithTag("folder_item_prib").fetchSemanticsNode().boundsInRoot
         val sandiBounds = composeRule.onNodeWithTag("folder_item_pw").fetchSemanticsNode().boundsInRoot
         val kredBounds = composeRule.onNodeWithTag("folder_item_kred").fetchSemanticsNode().boundsInRoot
@@ -1548,12 +1548,12 @@ class ExampleRobolectricTest {
         val kerjaBounds = composeRule.onNodeWithTag("folder_item_Kerja").fetchSemanticsNode().boundsInRoot
         val rootEntryBounds = composeRule.onNodeWithTag("dictionary_item_e_root").fetchSemanticsNode().boundsInRoot
 
-        assertTrue("kred must be above pw", kredBounds.bottom <= sandiBounds.top + 1f)
-        assertTrue("pw must be above frasa", sandiBounds.bottom <= frasaBounds.top + 1f)
-        assertTrue("frasa must be above num", frasaBounds.bottom <= nomorBounds.top + 1f)
-        assertTrue("num must be above prib", nomorBounds.bottom <= pribadiBounds.top + 1f)
-        assertTrue("prib must be above bc", pribadiBounds.bottom <= balasanBounds.top + 1f)
-        assertTrue("bc must be above custom folders", balasanBounds.bottom <= kerjaBounds.top + 1f)
+        assertTrue("env must be above pwd", kredBounds.bottom <= sandiBounds.top + 1f)
+        assertTrue("pwd must be above phrs", sandiBounds.bottom <= frasaBounds.top + 1f)
+        assertTrue("phrs must be above num", frasaBounds.bottom <= nomorBounds.top + 1f)
+        assertTrue("num must be above priv", nomorBounds.bottom <= pribadiBounds.top + 1f)
+        assertTrue("priv must be above snip", pribadiBounds.bottom <= balasanBounds.top + 1f)
+        assertTrue("snip must be above custom folders", balasanBounds.bottom <= kerjaBounds.top + 1f)
         assertTrue("Custom folders must be above unfoldered entries", kerjaBounds.bottom <= rootEntryBounds.top + 1f)
 
         // None of the primary folders show a 3-dot menu
@@ -1680,7 +1680,7 @@ class ExampleRobolectricTest {
             override fun performEnterAction(actionType: runee.`fun`.keyboard.ime.EnterActionType) {}
         }
         val personal = listOf(
-            PersonalDictionaryEntry(id = "pw1", word = "Rahasia!2026", shortcut = "pw", updatedAtMillis = 10L)
+            PersonalDictionaryEntry(id = "pwd1", word = "Rahasia!2026", shortcut = "pwd", updatedAtMillis = 10L)
         )
         val controller = KeyboardController(maskedPasswordTarget)
         controller.configureForEditor(
@@ -1707,16 +1707,16 @@ class ExampleRobolectricTest {
         // Empty password field shows no idle suggestions
         assertEquals(0, composeRule.onAllNodesWithTag("suggestion_chip").fetchSemanticsNodes().size)
 
-        // Type shortcut "pw" into password box -> personal dictionary suggestion chip appears!
+        // Type shortcut "pwd" into password box -> personal dictionary suggestion chip appears!
         composeRule.onNodeWithTag("key_p").performClick()
         composeRule.onNodeWithTag("key_w").performClick()
         composeRule.waitForIdle()
-        assertEquals("pw", buffer)
+        assertEquals("pwd", buffer)
         // Bilah menampilkan 5 karakter awal lalu "…"; sisipan tetap kata sandi utuh.
         composeRule.onNodeWithText("Rahas…").assertIsDisplayed().performClick()
         composeRule.waitForIdle()
 
-        // Replaces "pw" cleanly with NO trailing space
+        // Replaces "pwd" cleanly with NO trailing space
         assertEquals("Rahasia!2026", buffer)
     }
 

@@ -18,17 +18,17 @@ Keyboard is a light, fast Android keyboard. It has a Ctrl key on the bottom row,
 
 ## Personal dictionary
 
-- Eight main folders always appear at the top: pw, kred, aut, frasa, num, prib, bc, and tras. Main folders cannot be renamed or deleted.
-- Deleting an entry moves it to tras. You can restore it from there. Entries in tras are deleted automatically 7 days after they arrive.
+- Eight main folders always appear at the top: pwd, env, totp, phrs, num, priv, snip, and tmp. Main folders cannot be renamed or deleted.
+- Deleting an entry moves it to tmp. You can restore it from there. Entries in tmp are deleted automatically 7 days after they arrive.
 - Word suggestions appear after you type at least 3 characters.
-- Suggestions up to 15 characters show on one line. Suggestions longer than 20 characters show the first 10 characters on the first line, then … and the last 5 characters on the second line. The inserted text is always complete.
+- Suggestions up to 15 characters show on one line. Suggestions longer than 20 characters show the first 10 characters on the first line, then … and the last 8 characters on the second line. The inserted text is always complete.
 
 **Shortcuts** are short typed prefixes that bring up an entry in the suggestion bar:
 
-- Passwords in the pw folder: type pw, then the first letter of the entry. Entries that start with the same letter share the shortcut.
+- Passwords in the pwd folder: type pwd, then the first letter of the entry. Entries that start with the same letter share the shortcut.
 - Numbers in the num folder: type num to see all numbers. Type num and the last digit of a number (e.g. num6) to filter numbers ending in 6. New numbers need at least 10 digits.
-- Credentials in the kred folder: type kred, then the site's main domain, then the first letter of the email. Example: kredgithubb for an email starting with b on github.com. Type kred alone to see all credentials.
-- Accounts in the aut folder: the same pattern, starting with aut. Example: autgooglea.
+- Credentials in the env folder: type env, then the site's main domain, then the first letter of the email. Example: envgithubb for an email starting with b on github.com. Type env alone to see all credentials.
+- Accounts in the totp folder: the same pattern, starting with totp. Example: totpgooglea.
 
 Shortcuts do not replace text automatically. The entry appears in the suggestion bar, and you tap it to insert it. Passwords and credentials do not show up when the field is empty.
 

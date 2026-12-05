@@ -30,12 +30,12 @@ class TrashAutoPurgeTest {
 
     @Test
     fun entryIsNotDueBeforeSevenDays() {
-        assertFalse(SettingsRepository.isTrashAutoPurgeDue(trashed("pw", now - 7 * day + 1), now))
+        assertFalse(SettingsRepository.isTrashAutoPurgeDue(trashed("pwd", now - 7 * day + 1), now))
     }
 
     @Test
     fun alreadyDeletedOrOutsideTrashIsNotDue() {
-        assertFalse(SettingsRepository.isTrashAutoPurgeDue(trashed("pw", now - 30 * day, deleted = true), now))
+        assertFalse(SettingsRepository.isTrashAutoPurgeDue(trashed("pwd", now - 30 * day, deleted = true), now))
         val active = PersonalDictionaryEntry(
             id = "a", word = "x", shortcut = "", folder = SettingsRepository.FOLDER_PRIBADI, updatedAtMillis = now - 30 * day
         )
