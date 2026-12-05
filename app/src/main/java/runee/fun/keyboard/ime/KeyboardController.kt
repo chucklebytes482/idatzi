@@ -689,7 +689,7 @@ class KeyboardController(
     ) {
         // Isi kata folder (kata sandi, nomor, frasa) tidak dimasukkan ke buffer kata aktif.
         val choice = folderChoiceByWord[word]
-        onSuggestionTap(
+        insertTappedText(
             choice?.insertText ?: word,
             settings,
             personalEntries,
@@ -700,8 +700,18 @@ class KeyboardController(
     fun onSuggestionTap(
         word: String,
         settings: KeyboardSettings,
+        personalEntries: List<PersonalDictionaryEntry>
+    ) {
+        val text = suggestionInsertByLabel[word] ?: word
+        // Isi multi-baris tidak dijadikan kata aktif: kata terakhirnya bukan ketikan pengguna.
+        insertTappedText(text, settings, personalEntries, seedActiveWord = !text.contains('\n'))
+    }
+
+    private fun insertTappedText(
+        word: String,
+        settings: KeyboardSettings,
         personalEntries: List<PersonalDictionaryEntry>,
-        seedActiveWord: Boolean = true
+        seedActiveWord: Boolean
     ) {
         val styled = formatOutput(word, settings)
         replaceCurrentWordForSuggestion(styled)
@@ -999,6 +1009,7 @@ class KeyboardController(
             previousWord = "",
             personalEntries = personalEntries
         )
+        suggestionInsertByLabel = result.insertTexts
         if (suggestions != result.suggestions) {
             suggestions = result.suggestions
         }

@@ -5,7 +5,9 @@ import java.util.Locale
 
 data class SuggestionResult(
     val primaryAutoCorrect: String? = null,
-    val suggestions: List<String> = emptyList()
+    val suggestions: List<String> = emptyList(),
+    /** Label chip -> teks yang disisipkan, hanya untuk chip yang isi sisipannya berbeda dari labelnya (entri multi-baris). */
+    val insertTexts: Map<String, String> = emptyMap()
 )
 
 /**
@@ -60,6 +62,12 @@ object DictionaryEngine {
 
     /** Kata yang ditampilkan untuk entri: kolom pertama. Kredensial menyimpan "kata\ndomain". */
     fun displayWord(entry: PersonalDictionaryEntry): String = entry.word.substringBefore('\n').trim()
+
+    /** Teks yang disisipkan saat chip [label] disentuh: isi utuh untuk folder priv/snip, selain itu label. */
+    private fun insertTextOf(entry: PersonalDictionaryEntry, label: String): String {
+        if (SettingsRepository.normalizeFolderPath(entry.folder) !in FULL_TEXT_INSERT_FOLDERS) return label
+        return entry.word.trim()
+    }
 
     private fun isShortcutOnlyFolder(folder: String): Boolean {
         val norm = SettingsRepository.normalizeFolderPath(folder)
@@ -336,12 +344,14 @@ object DictionaryEngine {
         val seenLowerWords = HashSet<String>(active.size)
         val shortcutOwnedLowerWords = HashSet<String>(active.size)
         val wordsByPrefix = HashMap<String, MutableList<Pair<String, String>>>(active.size * 4)
+        val fullTextByLowerLabel = HashMap<String, String>()
 
         for (entry in active) {
             val trimmedWord = displayWord(entry)
             if (trimmedWord.isBlank()) continue
             val lowerWord = trimmedWord.lowercase(Locale.ROOT)
             val shortcutOnly = isShortcutOnlyFolder(entry.folder)
+            val insertText = insertTextOf(entry, trimmedWord)
             // Frasa tidak pernah masuk peta pintasan biasa; hanya lewat findPagedShortcutChoices.
             val isFrasa = SettingsRepository.normalizeFolderPath(entry.folder) == SettingsRepository.FOLDER_PHRS
 
@@ -352,7 +362,7 @@ object DictionaryEngine {
                 val key = entry.shortcut.trim().lowercase(Locale.ROOT)
                 val seenForKey = shortcutWordsSeen.getOrPut(key) { HashSet(4) }
                 if (seenForKey.add(lowerWord)) {
-                    shortcutMap.getOrPut(key) { ArrayList(2) }.add(entry.copy(word = trimmedWord))
+                    shortcutMap.getOrPut(key) { ArrayList(2) }.add(entry.copy(word = insertText))
                 }
             }
 
@@ -360,6 +370,7 @@ object DictionaryEngine {
             if (shortcutOnly) continue
 
             if (seenLowerWords.add(lowerWord)) {
+                if (insertText != trimmedWord) fullTextByLowerLabel[lowerWord] = insertText
                 val maxLen = minOf(lowerWord.length, MAX_INDEX_PREFIX_LEN)
                 for (length in 1..maxLen) {
                     wordsByPrefix.getOrPut(lowerWord.substring(0, length)) { ArrayList(4) }.add(lowerWord to trimmedWord)
@@ -387,6 +398,7 @@ object DictionaryEngine {
             sourceSnapshot = snapshot,
             shortcutMap = shortcutMap,
             wordsByPrefix = wordsByPrefix,
+            fullTextByLowerLabel = fullTextByLowerLabel,
             wordLowerSet = seenLowerWords,
             shortcutOwnedLowerWords = shortcutOwnedLowerWords
         )
@@ -394,21 +406,25 @@ object DictionaryEngine {
         return built
     }
 
-    fun findShortcutMatches(
+    /** Pasangan (label, teks sisipan) untuk pintasan biasa, urut dari yang paling baru diubah. */
+    private fun shortcutCandidates(
         currentWord: String,
         personalEntries: List<PersonalDictionaryEntry>
-    ): List<String> {
+    ): List<Pair<String, String>> {
         if (currentWord.isEmpty() || personalEntries.isEmpty()) return emptyList()
         if (currentWord.trim().lowercase(Locale.ROOT) == ENV_TRIGGER) {
-            return findPagedShortcutWords(currentWord, personalEntries).distinct()
+            return findPagedShortcutWords(currentWord, personalEntries).distinct().map { it to it }
         }
         val index = getOrBuildIndex(personalEntries)
         val rawMatches = index.shortcutMap[currentWord.trim().lowercase(Locale.ROOT)] ?: return emptyList()
-        if (rawMatches.size <= 1) return rawMatches.map { it.word }
-        return rawMatches
-            .sortedByDescending { it.updatedAtMillis }
-            .map { it.word }
+        val ordered = if (rawMatches.size <= 1) rawMatches else rawMatches.sortedByDescending { it.updatedAtMillis }
+        return ordered.map { displayWord(it) to it.word }
     }
+
+    fun findShortcutMatches(
+        currentWord: String,
+        personalEntries: List<PersonalDictionaryEntry>
+    ): List<String> = shortcutCandidates(currentWord, personalEntries).map { it.first }
 
     fun findShortcutMatch(
         currentWord: String,
@@ -431,8 +447,8 @@ object DictionaryEngine {
         }
 
         val lowerWord = boundedWord.lowercase(Locale.ROOT)
-        val shortcutMatches = findShortcutMatches(boundedWord, personalEntries)
-        val primaryShortcut = if (shortcutMatches.size == 1) shortcutMatches.first() else null
+        val shortcutMatches = shortcutCandidates(boundedWord, personalEntries)
+        val primaryShortcut = if (shortcutMatches.size == 1) shortcutMatches.first().first else null
         // Kamus pribadi baru menyarankan kata setelah MIN_PREFIX_SUGGEST_LEN karakter (pintasan tetap berlaku dari huruf pertama).
         val prefixSuggestAllowed = boundedWord.length >= MIN_PREFIX_SUGGEST_LEN
         val exactPersonalExists = prefixSuggestAllowed && index.wordLowerSet.contains(lowerWord)
@@ -441,27 +457,29 @@ object DictionaryEngine {
         fun applyCase(w: String): String =
             if (preserveCaps && w.isNotEmpty()) w.replaceFirstChar { it.uppercaseChar() } else w
 
-        val candidates = ArrayList<String>(3)
+        // Pasangan (label, teks sisipan). Label = yang tampil di bilah; sisipan = isi utuh untuk entri multi-baris.
+        val candidates = ArrayList<Pair<String, String>>(3)
         val seenLowerCandidates = HashSet<String>(6)
 
-        fun addCandidate(raw: String): Boolean {
+        fun addCandidate(label: String, insert: String): Boolean {
             if (candidates.size >= 3) return false
-            val lower = raw.trim().lowercase(Locale.ROOT)
+            val lower = label.trim().lowercase(Locale.ROOT)
             if (lower.isEmpty() || !seenLowerCandidates.add(lower)) return false
-            candidates.add(raw)
+            candidates.add(label to insert)
             return true
         }
 
+        fun result() = SuggestionResult(
+            primaryAutoCorrect = primaryShortcut,
+            suggestions = candidates.map { it.first },
+            insertTexts = candidates.filter { it.second != it.first }.associate { it.first to it.second }
+        )
+
         // Priority 1: Personal dictionary shortcut matches (including pwd & env).
-        for (match in shortcutMatches) {
-            if (!addCandidate(match)) break
+        for ((label, insert) in shortcutMatches) {
+            if (!addCandidate(label, insert)) break
         }
-        if (candidates.size >= 3) {
-            return SuggestionResult(
-                primaryAutoCorrect = primaryShortcut,
-                suggestions = candidates.take(3)
-            )
-        }
+        if (candidates.size >= 3) return result()
 
         val lookupPrefix = if (lowerWord.length > MAX_INDEX_PREFIX_LEN) {
             lowerWord.substring(0, MAX_INDEX_PREFIX_LEN)
@@ -470,7 +488,7 @@ object DictionaryEngine {
         }
 
         // Gather non-sensitive matches strictly from Kamus Pribadi
-        val rankedPool = ArrayList<Pair<String, Double>>(16)
+        val rankedPool = ArrayList<Pair<Pair<String, String>, Double>>(16)
         val seenPoolLower = HashSet<String>(16)
 
         if (exactPersonalExists) {
@@ -480,7 +498,8 @@ object DictionaryEngine {
             } else {
                 0.0
             }
-            rankedPool.add(boundedWord to (shortcutBonus + 5.0))
+            val insert = index.fullTextByLowerLabel[lowerWord] ?: boundedWord
+            rankedPool.add((boundedWord to insert) to (shortcutBonus + 5.0))
         }
 
         val personalBucket = if (prefixSuggestAllowed) index.wordsByPrefix[lookupPrefix] else null
@@ -488,6 +507,8 @@ object DictionaryEngine {
             for ((lowerDict, rawDict) in personalBucket) {
                 if (lowerDict != lowerWord && lowerDict.startsWith(lowerWord) && seenPoolLower.add(lowerDict)) {
                     val styled = applyCase(rawDict)
+                    val fullText = index.fullTextByLowerLabel[lowerDict]
+                    val insert = if (fullText != null) applyCase(fullText) else styled
                     val shortcutBonus = if (index.shortcutOwnedLowerWords.contains(lowerDict)) {
                         SHORTCUT_PERSONALIZATION_BONUS
                     } else {
@@ -495,19 +516,16 @@ object DictionaryEngine {
                     }
                     // Kata yang panjangnya paling dekat dengan ketikan lebih dulu (mis. "ter" -> "terima" sebelum "terima kasih").
                     val closeness = 3.0 / (1.0 + (lowerDict.length - lowerWord.length).coerceAtLeast(0))
-                    rankedPool.add(styled to (shortcutBonus + 2.0 + closeness))
+                    rankedPool.add((styled to insert) to (shortcutBonus + 2.0 + closeness))
                 }
             }
         }
 
         rankedPool.sortByDescending { it.second }
-        for ((word, _) in rankedPool) {
-            if (!addCandidate(word)) break
+        for ((pair, _) in rankedPool) {
+            if (!addCandidate(pair.first, pair.second)) break
         }
 
-        return SuggestionResult(
-            primaryAutoCorrect = primaryShortcut,
-            suggestions = candidates.take(3)
-        )
+        return result()
     }
 }
