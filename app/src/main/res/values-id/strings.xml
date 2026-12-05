@@ -81,7 +81,7 @@
     <string name="view_phrase">Lihat frasa</string>
     <string name="label_optional">Label (opsional)</string>
     <string name="shortcut_label">Pintasan</string>
-    <string name="trash_restore_hint">Pulihkan untuk mengedit lagi. Entri di tras tidak muncul di saran. Dihapus otomatis 10 hari setelah masuk tras.</string>
+    <string name="trash_restore_hint">Pulihkan untuk mengedit lagi. Entri di tras tidak muncul di saran. Dihapus otomatis 7 hari setelah masuk tras.</string>
     <string name="restore">Pulihkan</string>
     <string name="cancel">Batal</string>
     <string name="close">Tutup</string>
@@ -158,7 +158,7 @@
     <string name="err_word_required">Kata wajib diisi.</string>
     <string name="err_password_min">Entri kata sandi harus minimal %1$s karakter.</string>
     <string name="err_number_min">Entri nomor harus minimal %1$s digit.</string>
-    <string name="err_site_not_url">Bukan URL: teks sebelum dan sesudah titik pertama harus minimal 3 karakter.</string>
+    <string name="err_site_not_url">Bukan URL: teks sebelum dan sesudah titik pertama harus minimal 2 karakter.</string>
     <string name="err_cred_site_required">Website kred wajib diisi.</string>
     <string name="err_cred_email_required">Email kred wajib diisi dengan benar.</string>
     <string name="err_entry_exists">Entri sudah ada di Kamus Pribadi.</string>

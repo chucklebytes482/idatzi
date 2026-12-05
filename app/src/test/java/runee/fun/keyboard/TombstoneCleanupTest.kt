@@ -16,9 +16,9 @@ class TombstoneCleanupTest {
     )
 
     @Test
-    fun tombstoneIsExpiredOnlyAfterTenDays() {
-        assertTrue(SettingsRepository.isTombstoneExpired(entry(true, now - 10 * day), now))
-        assertFalse(SettingsRepository.isTombstoneExpired(entry(true, now - 10 * day + 1), now))
+    fun tombstoneIsExpiredOnlyAfterSevenDays() {
+        assertTrue(SettingsRepository.isTombstoneExpired(entry(true, now - 7 * day), now))
+        assertFalse(SettingsRepository.isTombstoneExpired(entry(true, now - 7 * day + 1), now))
     }
 
     @Test
@@ -27,9 +27,9 @@ class TombstoneCleanupTest {
     }
 
     @Test
-    fun cleanupIsDueEveryTenDaysOrNever() {
+    fun cleanupIsDueEverySevenDaysOrNever() {
         assertTrue(SettingsRepository.tombstoneCleanupDue(0L, now))
-        assertFalse(SettingsRepository.tombstoneCleanupDue(now - 10 * day + 1, now))
-        assertTrue(SettingsRepository.tombstoneCleanupDue(now - 10 * day, now))
+        assertFalse(SettingsRepository.tombstoneCleanupDue(now - 7 * day + 1, now))
+        assertTrue(SettingsRepository.tombstoneCleanupDue(now - 7 * day, now))
     }
 }

@@ -83,7 +83,7 @@ class MainViewModel(
                 if (pending) syncDictionaryWithDevice()
             }
         }
-        // Saat aplikasi dibuka: hapus otomatis entri Sampah yang sudah 10 hari.
+        // Saat aplikasi dibuka: hapus otomatis entri Sampah yang sudah 7 hari.
         viewModelScope.launch {
             runCatching { settingsRepository.purgeExpiredTrash() }
         }

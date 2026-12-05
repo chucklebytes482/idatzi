@@ -19,7 +19,7 @@ Keyboard is a light, fast Android keyboard. It has a Ctrl key on the bottom row,
 ## Personal dictionary
 
 - Eight main folders always appear at the top: pw, kred, aut, frasa, num, prib, bc, and tras. Main folders cannot be renamed or deleted.
-- Deleting an entry moves it to tras. You can restore it from there. Entries in tras are deleted automatically 10 days after they arrive.
+- Deleting an entry moves it to tras. You can restore it from there. Entries in tras are deleted automatically 7 days after they arrive.
 - Word suggestions appear after you type at least 3 characters.
 
 **Shortcuts** are short typed prefixes that bring up an entry in the suggestion bar:
@@ -27,7 +27,7 @@ Keyboard is a light, fast Android keyboard. It has a Ctrl key on the bottom row,
 - Passwords in the pw folder: type pw, then the first letter of the entry. Entries that start with the same letter share the shortcut.
 - Numbers in the num folder: type num to see all numbers. Type num and the last digit of a number (e.g. num6) to filter numbers ending in 6. New numbers need at least 10 digits.
 - Credentials in the kred folder: type kred, then the site's main domain, then the first letter of the email. Example: kredgithubb for an email starting with b on github.com. Type kred alone to see all credentials.
-- Site folder: entries must look like a URL. The text before and after the first dot needs at least 3 characters, otherwise "Not a URL" is shown. A trailing / and trailing dot are removed automatically.
+- Site folder: entries must look like a URL. The text before and after the first dot needs at least 2 characters, otherwise "Not a URL" is shown. A trailing / and trailing dot are removed automatically.
 - Accounts in the aut folder: the same pattern, starting with aut. Example: autgooglea.
 
 Shortcuts do not replace text automatically. The entry appears in the suggestion bar, and you tap it to insert it. Passwords and credentials do not show up when the field is empty.

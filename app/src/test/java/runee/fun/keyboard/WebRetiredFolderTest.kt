@@ -58,7 +58,7 @@ class WebRetiredFolderTest {
         val moved = list.first { it.id == "w1" }
         assertEquals("tras", moved.folder)
         assertEquals("web", moved.trashedFrom)
-        assertTrue("waktu pindah harus baru agar masa 10 hari dihitung dari sekarang", moved.updatedAtMillis > 1L)
+        assertTrue("waktu pindah harus baru agar masa 7 hari dihitung dari sekarang", moved.updatedAtMillis > 1L)
         assertEquals("num", list.first { it.id == "n1" }.folder)
         assertFalse(repo.getCurrentFolders().contains("web"))
         assertTrue(repo.getCurrentFolders().contains("num"))

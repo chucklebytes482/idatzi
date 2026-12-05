@@ -375,7 +375,7 @@ class SettingsRepository(
 
     /**
      * Sekali jalan: folder web dihapus. Entri aktif di web dipindah ke Sampah (asal = web) supaya bisa dipulihkan
-     * dan ikut dihapus otomatis setelah 10 hari. Entri yang dipindah dapat updatedAtMillis baru supaya ikut sync.
+     * dan ikut dihapus otomatis setelah 7 hari. Entri yang dipindah dapat updatedAtMillis baru supaya ikut sync.
      */
     private suspend fun migrateWebFolderRetiredV11() {
         val now = System.currentTimeMillis()
@@ -700,7 +700,7 @@ class SettingsRepository(
         tombstoneCleanupDue(dataStore.data.first()[Keys.LAST_TOMBSTONE_CLEANUP_AT] ?: 0L, nowMillis)
 
     /**
-     * Buang tombstone (deleted=true) yang sudah lebih dari 10 hari dari data lokal.
+     * Buang tombstone (deleted=true) yang sudah lebih dari 7 hari dari data lokal.
      * Hanya dipanggil oleh sync cadangan setelah berkas VXENC juga dibersihkan, supaya tidak ada yang kembali.
      * Mengembalikan jumlah tombstone yang dibuang.
      */
@@ -741,7 +741,7 @@ class SettingsRepository(
         return removed
     }
 
-    /** Hapus = pindah ke Sampah. Entri di Sampah dihapus otomatis setelah 10 hari. */
+    /** Hapus = pindah ke Sampah. Entri di Sampah dihapus otomatis setelah 7 hari. */
     suspend fun deleteEntriesAndFolders(
         entryIds: Set<String>,
         folderPaths: Set<String>
@@ -835,7 +835,7 @@ class SettingsRepository(
 
     /**
      * Entri aktif di folder yang sudah dihapus (gm, web) dipindah ke Sampah dengan asal folder itu.
-     * Waktu pindah = [now], supaya masa 10 hari di Sampah dihitung dari sekarang.
+     * Waktu pindah = [now], supaya masa 7 hari di Sampah dihitung dari sekarang.
      * Mengembalikan instance yang sama jika tidak ada yang perlu diubah.
      */
     private fun migrateRetiredFolderEntry(entry: PersonalDictionaryEntry, now: Long): PersonalDictionaryEntry {
@@ -1059,27 +1059,27 @@ class SettingsRepository(
         const val MIN_KATA_SANDI_CHARS = 10
         /** Entri baru di folder num (atau yang dipindah ke num) wajib punya minimal 10 digit. */
         const val MIN_NOMOR_DIGITS = 10
-        /** Teks sebelum dan sesudah titik pertama pada alamat folder site minimal 3 karakter. */
-        const val MIN_SITE_PART_CHARS = 3
+        /** Teks sebelum dan sesudah titik pertama pada alamat folder site minimal 2 karakter. */
+        const val MIN_SITE_PART_CHARS = 2
         /** Frasa pemulihan BIP39. Judul = kata pertama (tetap) + label opsional; frasa tersimpan terenkripsi. */
         const val FOLDER_FRASA = "frasa"
         const val FOLDER_KREDENSIAL = "kred"
         const val FOLDER_A2F = "aut"
         const val FOLDER_SAMPAH = "tras"
 
-        /** Entri di Sampah dihapus otomatis setelah 10 hari sejak dipindah ke Sampah. */
-        const val TRASH_AUTO_PURGE_MILLIS = 10L * 24 * 60 * 60 * 1000
+        /** Entri di Sampah dihapus otomatis setelah 7 hari sejak dipindah ke Sampah. */
+        const val TRASH_AUTO_PURGE_MILLIS = 7L * 24 * 60 * 60 * 1000
 
-        /** Entri di Sampah yang sudah melewati [TRASH_AUTO_PURGE_MILLIS] dan belum dihapus. */
+        /** Entri di Sampah yang [TRASH_AUTO_PURGE_MILLIS] dan belum dihapus. */
         fun isTrashAutoPurgeDue(entry: PersonalDictionaryEntry, nowMillis: Long): Boolean =
             !entry.deleted &&
                 normalizeFolderPath(entry.folder) == FOLDER_SAMPAH &&
                 nowMillis - entry.updatedAtMillis >= TRASH_AUTO_PURGE_MILLIS
 
-        /** Pembersihan tombstone dijalankan paling sering tiap 10 hari, saat sync cadangan. */
-        const val TOMBSTONE_CLEANUP_INTERVAL_MILLIS = 10L * 24 * 60 * 60 * 1000
+        /** Pembersihan tombstone dijalankan paling sering tiap 7 hari, saat sync cadangan. */
+        const val TOMBSTONE_CLEANUP_INTERVAL_MILLIS = 7L * 24 * 60 * 60 * 1000
 
-        /** Tombstone (deleted=true) yang sudah lebih dari 10 hari sejak ditandai. Dibuang dari data dan berkas. */
+        /** Tombstone (deleted=true) yang sudah lebih dari 7 hari sejak ditandai. Dibuang dari data dan berkas. */
         fun isTombstoneExpired(entry: PersonalDictionaryEntry, nowMillis: Long): Boolean =
             entry.deleted && nowMillis - entry.updatedAtMillis >= TOMBSTONE_CLEANUP_INTERVAL_MILLIS
 

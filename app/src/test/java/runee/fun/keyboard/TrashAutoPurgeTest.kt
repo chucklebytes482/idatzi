@@ -16,7 +16,7 @@ class TrashAutoPurgeTest {
     )
 
     @Test
-    fun everyTrashEntryIsDueAfterTenDaysRegardlessOfOrigin() {
+    fun everyTrashEntryIsDueAfterSevenDaysRegardlessOfOrigin() {
         listOf(
             SettingsRepository.FOLDER_A2F,
             SettingsRepository.FOLDER_KATA_SANDI,
@@ -24,13 +24,13 @@ class TrashAutoPurgeTest {
             SettingsRepository.FOLDER_FRASA,
             SettingsRepository.FOLDER_PRIBADI
         ).forEach { from ->
-            assertTrue(from, SettingsRepository.isTrashAutoPurgeDue(trashed(from, now - 10 * day), now))
+            assertTrue(from, SettingsRepository.isTrashAutoPurgeDue(trashed(from, now - 7 * day), now))
         }
     }
 
     @Test
-    fun entryIsNotDueBeforeTenDays() {
-        assertFalse(SettingsRepository.isTrashAutoPurgeDue(trashed("pw", now - 10 * day + 1), now))
+    fun entryIsNotDueBeforeSevenDays() {
+        assertFalse(SettingsRepository.isTrashAutoPurgeDue(trashed("pw", now - 7 * day + 1), now))
     }
 
     @Test

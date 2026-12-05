@@ -117,7 +117,7 @@ class SharedShortcutRepositoryTest {
             dir.resolve("dictionary.preferences_pb")
         }
         val repository = SettingsRepository(dataStore)
-        for (bad in listOf("kuramanime", "ab.ing", "ab.kuramanime.ing", "v20.k")) {
+        for (bad in listOf("kuramanime", "a.ing", "ab.k", "v20.k")) {
             try {
                 repository.upsertDictionaryEntry(bad, "", "id-ID", folder = "site")
                 fail("Entri site \"$bad\" seharusnya ditolak")

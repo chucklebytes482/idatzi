@@ -258,7 +258,7 @@ class DeviceDictionaryBackupManager(
             // Authenticate and validate the entire file before changing local data or replacing the file.
             val remote = existing?.let { decodeRemote(it, password) }
             val now = System.currentTimeMillis()
-            // Pembersihan tombstone tiap 10 hari. Berkas lama dibersihkan dulu supaya merge tidak mengembalikannya.
+            // Pembersihan tombstone tiap 7 hari. Berkas lama dibersihkan dulu supaya merge tidak mengembalikannya.
             val cleanup = settingsRepository.isTombstoneCleanupDue(now)
             val remoteForMerge = if (cleanup && remote != null) {
                 remote.copy(entries = remote.entries.filterNot { SettingsRepository.isTombstoneExpired(it.entry, now) })

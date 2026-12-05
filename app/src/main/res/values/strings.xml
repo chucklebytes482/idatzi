@@ -80,7 +80,7 @@
     <string name="view_phrase">View phrase</string>
     <string name="label_optional">Label (optional)</string>
     <string name="shortcut_label">Shortcut</string>
-    <string name="trash_restore_hint">Restore to edit again. Entries in the trash do not appear in suggestions. Deleted automatically 10 days after entering the trash.</string>
+    <string name="trash_restore_hint">Restore to edit again. Entries in the trash do not appear in suggestions. Deleted automatically 7 days after entering the trash.</string>
     <string name="restore">Restore</string>
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
@@ -157,7 +157,7 @@
     <string name="err_word_required">A word is required.</string>
     <string name="err_password_min">A password entry needs at least %1$s characters.</string>
     <string name="err_number_min">A number entry needs at least %1$s digits.</string>
-    <string name="err_site_not_url">Not a URL: the text before and after the first dot needs at least 3 characters.</string>
+    <string name="err_site_not_url">Not a URL: the text before and after the first dot needs at least 2 characters.</string>
     <string name="err_cred_site_required">A credential website is required.</string>
     <string name="err_cred_email_required">A valid credential email is required.</string>
     <string name="err_entry_exists">This entry already exists in the Personal Dictionary.</string>
