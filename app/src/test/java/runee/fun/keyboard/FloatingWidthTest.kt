@@ -12,7 +12,7 @@ class FloatingWidthTest {
 
     @Test
     fun fractionIsSeventyPercent() {
-        assertEquals(0.70, KeyboardLayoutMetrics.FLOATING_WIDTH_FRACTION.toDouble(), 0.0)
+        assertEquals(0.70, KeyboardLayoutMetrics.FLOATING_WIDTH_FRACTION.toDouble(), 1e-6)
     }
 
     @Test
