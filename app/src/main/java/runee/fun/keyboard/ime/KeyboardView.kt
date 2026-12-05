@@ -747,9 +747,7 @@ fun KeyboardView(
     }
 
     val totalHeightDp = remember(settings.heightPreset, controller.currentPage) {
-        val baseRow = settings.heightEnum.keyHeightDp
-        val rows = 4
-        (rows * baseRow + rows * 6f + 46f).dp
+        KeyboardLayoutMetrics.totalHeightDp(settings.heightEnum.keyHeightDp).dp
     }
 
     @Composable
@@ -1094,7 +1092,8 @@ private fun KeyboardBodyContent(
                 items = clipboardItems,
                 enabled = settings.clipboardHistoryEnabled,
                 statusMessage = controller.clipboardStatusMessage,
-                height = totalHeightDp - 46.dp,
+                // Panel berada di bawah bar atas, jadi tinggi badan grid = total - bar.
+                height = totalHeightDp - KeyboardLayoutMetrics.TOP_BAR_HEIGHT_DP.dp,
                 onPasteItem = { item ->
                     onFeedback()
                     onPasteClipboardItem(item)
@@ -1703,8 +1702,8 @@ private fun QwertyKeyboardGrid(
         modifier = Modifier
             .fillMaxWidth()
             .keyPointersSurface(pointerTracker)
-            .padding(horizontal = gridPadH, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+            .padding(horizontal = gridPadH, vertical = KeyboardLayoutMetrics.GRID_VERTICAL_PADDING_DP.dp / 2),
+        verticalArrangement = Arrangement.spacedBy(KeyboardLayoutMetrics.GRID_ROW_GAP_DP.dp)
     ) {
         // Row 1: q..p (with small digit hints 1..0 at top-right corner for long-press)
         Row(
@@ -1933,8 +1932,8 @@ private fun SymbolsKeyboardGrid(
         modifier = Modifier
             .fillMaxWidth()
             .keyPointersSurface(pointerTracker)
-            .padding(horizontal = gridPadH, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+            .padding(horizontal = gridPadH, vertical = KeyboardLayoutMetrics.GRID_VERTICAL_PADDING_DP.dp / 2),
+        verticalArrangement = Arrangement.spacedBy(KeyboardLayoutMetrics.GRID_ROW_GAP_DP.dp)
     ) {
         BoxWithConstraints(
             modifier = Modifier
